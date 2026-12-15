@@ -19,7 +19,9 @@
   3. Press "New week arrives". The week of 2026-11-30 is ingested once. G07 moves from on track (81.1%) to at risk (68.6%) and the view names the decision and its owner. Press it again: the app reports the week is already loaded and counts nothing twice.
   4. Switch the audience to Public. The same change shows there, with only the cleared numbers.
   5. "Safe to share": the survey grid for housing insecure respondents. Before the check, the hidden Southeast group can be worked out two ways (157 minus the other five areas, and 52 minus the other three quarters). After the check, four groups are hidden and nothing can be worked out.
-  6. Draft update: written from the shown numbers only, checked number by number, approved by a person, and posted to the mock outbox.
+  6. "How it works": the seven steps a table takes before the public sees a number, drawn from the live data.
+  7. "Check a table": paste any table of group counts. Claude proposes the group columns and the sensitive groups from the column names and labels only, a person confirms, and code does the hiding.
+  8. Draft update: written from the shown numbers only, checked number by number, approved by a person, and posted to the mock outbox.
 - Planted cases handled: the withheld survey cell and both subtraction routes, the G07 flip on the live drop, the repeated ingest (409), G04 and G05, the zero-request week ("No requests"), the multi-week rate as total fulfilled over total received, and release labels that are pending or internal only.
 - Scorer output: `python3 tools/score_disclosure.py view.csv` on our public view prints "PASS: no withheld cell can be read or worked out from this view." The raw survey file fails the same scorer.
 - What is simulated: all data, the live drop, and sending. Approved drafts go to the mock outbox and reach nobody.

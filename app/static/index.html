@@ -96,6 +96,18 @@ td b{font-weight:600}
 .box{background:var(--surface-2);border-radius:var(--r-box);padding:12px;min-width:0}
 .mono{font-family:var(--mono);font-size:13px}
 .arith{display:block;margin-top:4px;overflow-wrap:anywhere}
+.steps{display:grid;gap:24px}
+.step{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.step .no{font-family:var(--mono);color:var(--faint);font-size:13px;line-height:24px}
+.step h2{margin:0 0 4px}
+.step p{margin:0;color:var(--muted)}
+.mini{display:grid;gap:4px;width:max-content}
+.sq{width:16px;height:16px;border-radius:4px;background:var(--line)}
+.sq.small{background:var(--ink)}
+.sq.partner{background:none;border:1px dashed var(--faint)}
+.key{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
+.key span{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:720px){.step{grid-template-columns:24px minmax(0,1fr)}.step .vis{grid-column:2}}
 .proof{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .draft{margin-bottom:12px}
 .rowx{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -108,6 +120,11 @@ textarea.field{height:160px;width:100%;padding:8px;font-family:var(--mono);displ
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+@media (max-width:1100px){
+  .bar-in{flex-wrap:wrap}
+  .tabs{order:5;width:100%;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+  h1{margin-right:auto}
+}
 @media (max-width:720px){
   .bar-in{flex-wrap:wrap}
   .tabs{order:5;width:100%;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none}
@@ -155,7 +172,7 @@ textarea.field{height:160px;width:100%;padding:8px;font-family:var(--mono);displ
 <p class="sr" id="live" aria-live="polite"></p>
 
 <script>
-var VIEWS=[["goals","Goals"],["requests","Requests"],["survey","Survey"],["update","Update"],["sponsor","Sponsor card"],["check","Check a table"]];
+var VIEWS=[["goals","Goals"],["requests","Requests"],["survey","Survey"],["update","Update"],["sponsor","Sponsor card"],["check","Check a table"],["how","How it works"]];
 var AUD=[["leadership","Clayton"],["public","Public"]];
 var MEASURES={
   survey_loneliness_mean:["Loneliness score","Mean of the 3 to 9 loneliness total. Higher means lonelier."],
@@ -220,6 +237,7 @@ function render(){
   renderShell();
   if(view==="sponsor")return viewSponsor();
   if(view==="check")return viewCheck();
+  if(view==="how")return viewHow();
   if(!data){toolbar({desc:err||"Loading."});return content('<p>'+esc(err||"Loading.")+'</p>')}
   ({goals:viewGoals,requests:viewRequests,survey:viewSurvey,update:viewUpdate})[view]();
 }
@@ -367,6 +385,31 @@ function readForm(){
   var t={};p.dims.forEach(function(d){var el=document.querySelector('[data-total="'+CSS.escape(d)+'"]');if(el&&el.value!=="")t[d]=el.value;else if(!el&&p.totals[d]!=null)t[d]=p.totals[d]});
   p.totals=t;
 }
+var howData=null;
+function viewHow(){
+  toolbar({desc:"Every table takes these seven steps before the public sees a number."});
+  if(!howData){content('<p>Loading.</p>');fetch("/api/view?audience=public").then(function(r){return r.json()}).then(function(d){howData=d;if(view==="how")viewHow()}).catch(function(){content('<p>The server did not answer.</p>')});return}
+  var sv=howData.survey||{},p=sv.proof||{},rows=sv.rows||[],ex=sv.excluded_measures||[],ms=[],areas=[],periods=[];
+  rows.forEach(function(r){if(ms.indexOf(r.measure)<0)ms.push(r.measure);if(r.segment!=="housing_insecure")return;if(areas.indexOf(r.area)<0)areas.push(r.area);if(periods.indexOf(r.period)<0)periods.push(r.period)});
+  var cell={};rows.forEach(function(r){if(r.segment==="housing_insecure"&&r.measure===ms[0])cell[r.period+"|"+r.area]=r.status});
+  function mini(partners){var h='<div class="mini" style="grid-template-columns:repeat('+areas.length+',16px)">';
+    periods.forEach(function(pd){areas.forEach(function(a){var st=cell[pd+"|"+a],c=st==="hidden_small"?" small":(st==="hidden_protective"&&partners?" partner":"");
+      h+='<span class="sq'+c+'" tabindex="0" data-tip="'+esc(a+", "+pd)+'"></span>'})});
+    return h+'</div><div class="key"><span><i class="sq small"></i>under '+sv.min_cell+' people</span>'+(partners?'<span><i class="sq partner"></i>hidden partner</span>':'')+'<span><i class="sq"></i>shown</span></div>'}
+  function arith(list){return (list||[]).map(function(a){return '<span class="mono arith">'+esc(a.arithmetic)+'</span>'}).join("")}
+  var total=(ms.length+ex.length)*p.cells_total,name=function(k){return (MEASURES[k]||[k])[0]};
+  var steps=[
+    ["A table arrives",total+" rows: "+p.cells_total+" groups of people, "+(ms.length+ex.length)+" survey questions each.",'<div class="fig"><b>'+total+'</b><span>rows in</span></div>'],
+    ["QWELL's labels decide who sees what","People at QWELL cleared "+ms.length+" of "+(ms.length+ex.length)+" questions for the public. The rest never leave.",ms.map(function(k){return '<span class="pill">'+esc(name(k))+'</span>'}).join(" ")+" "+ex.map(function(e){return '<span class="pill dash" tabindex="0" data-tip="'+esc(e.why||"")+'">'+esc(name(e.metric_key))+'</span>'}).join(" ")],
+    ["Small groups are hidden",p.cells_hidden_small+" group has fewer than "+sv.min_cell+" people. A few people in one neighbourhood can be recognised.",mini(false)],
+    ["A subtraction test finds the leak","The published totals still give that group back, "+(p.before||[]).length+" ways.",'<div class="box">'+arith(p.before)+'</div>'],
+    ["Partner groups close the leak",p.cells_hidden_protective+" nearby groups are hidden too. That is the fewest that work.",mini(true)],
+    ["The test runs again",(p.after||[]).length?"A group can still be worked out. The table is held back.":"Nothing can be worked out. "+p.rows_shown+" of "+p.rows_total+" rows stay public.",'<div class="fig"><b>'+p.pct_rows_shown+'%</b><span>still shown</span></div>'],
+    ["Claude writes, code checks, a person approves","Claude sees only the safe numbers. Code checks every number in the draft against the table. Nothing goes out until someone approves it.",'<span class="pill">Claude drafts</span> <span class="pill">code checks</span> <span class="pill">person approves</span>']
+  ];
+  content('<div class="steps">'+steps.map(function(x,i){return '<div class="step"><span class="no">'+(i+1)+'</span><div><h2>'+x[0]+'</h2><p>'+x[1]+'</p></div><div class="vis">'+x[2]+'</div></div>'}).join("")+'</div>');
+}
+
 function viewCheck(){
   var srcs=[["survey","Survey"],["partners","Partner reports"],["paste","Paste"]];
   toolbar({sec:srcs.map(function(s){return '<button class="tab" role="tab" aria-selected="'+(s[0]===chk.src)+'" data-c="'+s[0]+'">'+s[1]+'</button>'}).join(""),

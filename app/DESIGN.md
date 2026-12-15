@@ -16,6 +16,7 @@ The page follows the owner's design guide: a sticky top bar, then a toolbar card
 |------|---------|---------|
 | Goals | "Worst first." Counter: goals this audience gets. | Table: Goal, Status, Now, Target, Owner. The status rule and period sit in the pill's tooltip. The G07 decision is a second line in its row, for Clayton, only when at risk. |
 | Requests | Period and the rate rule. Counter: weeks. | Received, Fulfilled, Rate, then every week, newest first. A week with no requests reads "No requests". |
+| How it works | "Every table takes these seven steps before the public sees a number." | One card, seven numbered steps, each with one sentence and one small picture drawn from the live Public view: rows in, the labels, the small group, the subtraction test, the partner groups, the retest, and the draft that a person approves. Last tab, because explanation comes last. |
 | Survey | Measures as secondary tabs, a two-option segment filter, the measure's definition. Counter: rows shown of rows total. | The grid (areas as columns, periods as rows), then "Can a hidden group be worked out?" with Before and After. A blocked audience gets one sentence and no grid. |
 | Update | What the draft is built from. Counter: Claude or template. | The draft, a "checked" or "failed check" pill, Approve. |
 | Sponsor card | The warm-up period and rule. Counter: days. | Three figures, the day rows, one sentence, "Add Dec 9". |
