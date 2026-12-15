@@ -281,7 +281,7 @@ function viewSurvey(){
     if(r.status==="hidden_protective")return '<td class="num"><span class="pill dash" tabindex="0" data-tip="Hidden to protect a nearby small group from being worked out by subtraction.">hidden</span></td>';
     if(audience==="leadership"&&r.status!=="hidden_protective"&&(r.status!=="shown"||r.n==null||r.value==null))return '<td class="num"><span class="faint" tabindex="0" data-tip="Not in the source file. Fewer than '+sv.min_cell+' people answered, so the research rule leaves it out for everyone.">N/A</span></td>';
     if(r.status!=="shown"||r.n==null||r.value==null)return '<td class="num"><span class="pill" tabindex="0" data-tip="Hidden. Fewer than '+sv.min_cell+' people answered.">hidden</span></td>';
-    return '<td class="num" data-tip="'+r.n+' people answered."><b>'+r.value+(r.unit==="percent"?"%":"")+'</b>'+(small?'':'<div class="faint">'+r.n+' people</div>')+'</td>'}
+    return '<td class="num" data-tip="'+r.n+' people answered."><b>'+r.value+(r.unit==="percent"?"%":"")+'</b>'+(small?'':'<div class="faint" style="white-space:nowrap">'+r.n+' people</div>')+'</td>'}
   var h='<table><thead><tr>';
   if(small){ /* narrow screens: areas as rows so nothing scrolls sideways */
     h+='<th>Area</th>'+periods.map(function(x){return '<th class="num">'+esc(pl(x))+'</th>'}).join("")+'</tr></thead><tbody>';
