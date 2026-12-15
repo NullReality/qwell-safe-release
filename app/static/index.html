@@ -218,7 +218,7 @@ $("reset").onclick=function(){api("/api/reset","POST").then(function(r){$("live"
 
 function load(){
   return api("/api/view?audience="+audience).then(function(v){
-    if(v.error){err=v.error;data=null}else{err=null;data=v}
+    if(v.error){err=v.error;data=null}else{err=null;data=v;snapshot(v)}
     render();
   }).catch(function(){err="The page could not reach its server.";data=null;render()});
 }
@@ -242,6 +242,33 @@ function render(){
   ({goals:viewGoals,requests:viewRequests,survey:viewSurvey,update:viewUpdate})[view]();
 }
 
+/* What the audience saw before the new week, kept so the change can be shown after it. */
+function snapshot(v,who){
+  who=who||audience;
+  if(v.live_drop_loaded||!v.goals)return;
+  if(who===audience)AUD.forEach(function(a){if(a[0]!==audience)api("/api/view?audience="+a[0]).then(function(x){if(x&&!x.error)snapshot(x,a[0])}).catch(function(){})});
+  var g={};v.goals.forEach(function(r){g[r.goal_id]={current:r.current,status:r.status}});
+  var sv=v.service||{};
+  store("sr-before-"+who,JSON.stringify({goals:g,received:sv.total_received,fulfilled:sv.total_fulfilled,end:sv.period_end}));
+}
+function changedHtml(){
+  if(!data.live_drop_loaded)return "";
+  var b=null;try{b=JSON.parse(store("sr-before-"+audience)||"null")}catch(e){}
+  if(!b)return "";
+  var rows=[];
+  data.goals.forEach(function(r){
+    var was=b.goals[r.goal_id];if(!was||(was.current===r.current&&was.status===r.status))return;
+    var pct=r.unit==="percent"?"%":"",moved=was.status!==r.status,s=STATUS[r.status]||[r.status,""];
+    rows.push([moved?0:1,'<tr><td>'+esc(r.objective)+'</td><td class="num">'+num(was.current)+pct+'</td><td class="num"><b>'+num(r.current)+pct+'</b></td><td>'+(moved?((STATUS[was.status]||[was.status])[0]+' to <span class="pill '+s[1]+'">'+s[0]+'</span>'):'<span class="faint">Same status</span>')+'</td></tr>']);
+  });
+  var sv=data.service||{};
+  if(sv.total_received!=null&&b.received!=null&&sv.total_received!==b.received){
+    rows.push([2,'<tr><td>Requests fulfilled, out of requests received, all weeks</td><td class="num">'+num(b.fulfilled)+' of '+num(b.received)+'</td><td class="num"><b>'+num(sv.total_fulfilled)+' of '+num(sv.total_received)+'</b></td><td><span class="faint">'+esc(sv.rate_display||"")+'</span></td></tr>']);
+  }
+  if(!rows.length)return "";
+  rows.sort(function(x,y){return x[0]-y[0]});
+  return '<h2>'+(audience==="leadership"?"What changed this week":"What changed for partners this week")+'</h2><table><thead><tr><th>Number</th><th class="num">Before</th><th class="num">Now</th><th>Status</th></tr></thead><tbody>'+rows.map(function(x){return x[1]}).join("")+'</tbody></table><p class="note s13">The week of Nov 30 to Dec 6, 2026 is simulated.</p>';
+}
 function viewGoals(){
   var g=data.goals,lead=audience==="leadership";
   toolbar({desc:"Worst first. Status follows each goal's own rule.",counter:g.length+(g.length===1?" goal":" goals")});
@@ -255,7 +282,7 @@ function viewGoals(){
     h+='</td><td><span class="pill '+s[1]+'" tabindex="0" data-tip="'+esc(tip)+'">'+s[0]+'</span></td>';
     h+='<td class="num"><b>'+num(r.current)+(pct?"%":"")+'</b></td><td class="num hide-s">'+num(r.target)+(pct?"%":"")+'</td><td class="hide-s">'+esc(r.owner_role)+'</td></tr>';
   });
-  content(h+'</tbody></table>');
+  content(h+'</tbody></table>',changedHtml());
 }
 
 function viewRequests(){

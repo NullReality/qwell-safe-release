@@ -17,7 +17,7 @@
   1. Warm-up sponsor card: Dec 7 and Dec 8 show 15 of 20 requests fulfilled (75%). Add Dec 9 and it shows 18 of 25 (72%) with the latest date and one sentence.
   2. Leadership view: ten goals, worst first. G04 is off track and G05 is at risk on a deadline.
   3. Press "New week arrives". The week of 2026-11-30 is ingested once. G07 moves from on track (81.1%) to at risk (68.6%) and the view names the decision and its owner. Press it again: the app reports the week is already loaded and counts nothing twice.
-  4. Switch the audience to Public. The same change shows there, with only the cleared numbers.
+  4. Switch the audience to Public. The same change shows there, with only the cleared numbers. Under the goals, "What changed for partners this week" lists each number before and now.
   5. "Safe to share": the survey grid for housing insecure respondents. Before the check, the hidden Southeast group can be worked out two ways (157 minus the other five areas, and 52 minus the other three quarters). After the check, four groups are hidden and nothing can be worked out.
   6. "How it works": the seven steps a table takes before the public sees a number, drawn from the live data.
   7. "Check a table": paste any table of group counts. Claude proposes the group columns and the sensitive groups from the column names and labels only, a person confirms, and code does the hiding.
