@@ -197,7 +197,8 @@ def protect(rows, config=None, external=True):
         n = _num(r.get(cnt))
         if k not in cells or cells[k] is None:
             cells[k] = n
-    small = {k for k, n in cells.items() if n is None or n < min_cell}
+    # Zero is shown, as in the pack's own reports: it describes nobody.
+    small = {k for k, n in cells.items() if n is None or 0 < n < min_cell}
     # A reader never sees a small count, so the checks must not use it either.
     seen = {k: (None if k in small else n) for k, n in cells.items()}
 
