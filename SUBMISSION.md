@@ -1,117 +1,100 @@
-# Submission template
-
-Copy this file to the root of your team's repo as `SUBMISSION.md`, fill in every section, and send your repo link to the organizers by **8:00 pm**. Short answers are fine. Judges read it alongside your demo (see [`JUDGING.md`](JUDGING.md)), and QWELL uses it to decide what to pick up in January.
-
-Everything built at the Impact Lab is open source and donated to QWELL. Keep API keys, real names of members or donors, and real contact details out of this file and your repo.
+# Submission: Safe Release
 
 ## 1. Team and track
 
-- Team name:
-- Team members (as you'd like to be credited; first names or GitHub handles are enough):
-- Track: Modern Organization Operations / Revenue and Community Manager Agents / Impact Dashboards / Privacy-First by Design
-- How far you got: the minimum demo on your track page, or which parts of the full brief in your track's `BRIEF.md`:
-- The QWELL user named in the brief (a role, for example the Executive Director):
+- Team name: TEAM_NAME
+- Team members: TEAM_MEMBERS
+- Track: Impact Dashboards
+- How far you got: the minimum demo, plus these parts of the full brief: one ingest that refreshes a leadership view and outside views, a flagged exception with a decision and owner, period and definition and denominator on each number, and a withheld survey cell that outside viewers cannot recover (the scorer passes).
+- The QWELL user named in the brief: the App Partnerships Lead, with the Executive Director as the reader of the private view.
 
-**Summary.** One paragraph: what you built, who at QWELL uses it, and what changes for them.
+**Summary.** Safe Release is a check that runs before any number leaves QWELL. It takes a table of counts by group, hides any group under 10 people, then hides a few neighbouring groups so nobody can get the small group back by subtracting from a published total. It then replays that subtraction attack and shows the result as proof. On top of the check sit two views of the same numbers: a private one for the Executive Director with the goal that slipped and the decision it needs, and an outside one for a sponsor, donor, civic partner or the public that shows only what the release labels allow. The App Partnerships Lead stops checking labels and small counts by hand, and gets a draft update whose every number has been checked against the data.
 
 ## 2. The demo judges see by 8:00
 
-Describe the run you'll show, step by step, using the pack's fictional data. The QWELL team asks every team to show these four things:
-
-- A routine case that runs without the Executive Director approving every step.
-- A replay of a duplicate, a changed preference or an exception, and how the system remembers its earlier decision.
-- A short update for the Executive Director with progress, the next action and anything that needs a person's judgment.
-- Anonymous research kept apart from identifiable community relationships, where your track touches either one.
-
-Fill in:
-
-- Starting point (scenario clock time, files and endpoints used):
+- Starting point: the mock API freshly started (latest source date 2026-11-29), `data/impact/dashboard/`, and the `/dashboard/...` endpoints.
 - Steps in the demo:
-- Planted cases your prototype handles (for example Alex's duplicate gift, the opted-out business, the withheld cell, the crisis message):
-- Scorer output, if your track has a scorer in `tools/`:
-- What is simulated (sending, time, data feeds):
+  1. Warm-up sponsor card: Dec 7 and Dec 8 show 15 of 20 requests fulfilled (75%). Add Dec 9 and it shows 18 of 25 (72%) with the latest date and one sentence.
+  2. Leadership view: ten goals, worst first. G04 is off track and G05 is at risk on a deadline.
+  3. Press "New week arrives". The week of 2026-11-30 is ingested once. G07 moves from on track (81.1%) to at risk (68.6%) and the view names the decision and its owner. Press it again: the app reports the week is already loaded and counts nothing twice.
+  4. Switch the audience to sponsor or public. The same change shows there, with only the cleared numbers.
+  5. "Safe to share": the survey grid for housing insecure respondents. Before the check, the hidden Southeast group can be worked out two ways (157 minus the other five areas, and 52 minus the other three quarters). After the check, four groups are hidden and nothing can be worked out.
+  6. Draft update: written from the shown numbers only, checked number by number, approved by a person, and posted to the mock outbox.
+- Planted cases handled: the withheld survey cell and both subtraction routes, the G07 flip on the live drop, the repeated ingest (409), G04 and G05, the zero-request week ("No requests"), the multi-week rate as total fulfilled over total received, and release labels that are pending or internal only.
+- Scorer output: `python3 tools/score_disclosure.py view.csv` on our public view prints "PASS: no withheld cell can be read or worked out from this view." The raw survey file fails the same scorer.
+- What is simulated: all data, the live drop, and sending. Approved drafts go to the mock outbox and reach nobody.
 
 ## 3. How another volunteer runs it
 
-Write this for a QWELL volunteer who wasn't at the event and has an hour.
-
-- What they need (language version, packages, accounts, an API key):
-- Setup from a fresh clone, as commands they can paste:
-- Where settings live (model, schedule, thresholds, message templates) and which ones they may change:
-- How long setup takes, in minutes:
-- How to run the fictional test cases, and what a passing run looks like:
-- **How to pause it:** the single step that stops every agent action, what happens to drafts or queued items while it's paused, and how to resume without sending anything twice.
+- What they need: Python 3.9 or newer. No packages. An Anthropic API key is optional.
+- Setup from a fresh clone:
+  ```
+  python3 tools/check_data.py
+  python3 mock-api/server.py      # leave running, port 8787
+  python3 app/server.py           # second terminal, then open http://127.0.0.1:8000
+  ```
+- Where settings live: the smallest group size and the total rows are in `DEFAULT_CONFIG` at the top of `app/engine.py`. Who may see each metric is in `data/impact/dashboard/release_labels.csv`. The model name is in `app/server.py`.
+- How long setup takes: about 5 minutes.
+- How to run the fictional test cases:
+  ```
+  python3 app/engine.py data/impact/dashboard/survey_aggregates.csv view.csv
+  python3 tools/score_disclosure.py view.csv
+  ```
+  A passing run ends with "PASS" and exit code 0.
+- **How to pause it:** stop `app/server.py` (Ctrl+C). Nothing runs on a schedule and nothing is sent without a person pressing Approve, so there is no queue. To pause only the AI, unset `ANTHROPIC_API_KEY`; the app then writes updates from a fixed template. Restarting sends nothing twice, because approved drafts are recorded in the outbox and the ingest refuses a repeated week.
 
 ## 4. What it costs after the free credits
 
-The event's API credits run out. State what this costs QWELL each month at an example volume. The QWELL team's Planning Doc asks teams to aim for a $0 recurring software pilot and to show what still runs when AI credits run out. Planning estimates are fine if you label them as estimates.
-
-- Example monthly volume (for example 40 signups, 60 gifts, 4 dashboard refreshes):
-- Model or models used, and why:
-- Tokens per run, input and output, measured from your demo:
-- AI cost per month:
-- Hosting and software per month:
-- Volunteer minutes per month to run and review it:
-- What still works if the AI budget is zero:
-
-An example of the arithmetic, using the list prices in [`starter/README.md`](starter/README.md): 120 runs a month at about 6,000 input and 1,000 output tokens each comes to about $0.13 a month on Claude Haiku 5.5, $2.64 on Claude Sonnet 5.5 and $5.28 on Claude Opus 5.5. Use your own measured token counts.
+- Example monthly volume: 4 weekly refreshes and 20 partner or sponsor updates.
+- Model: Claude Haiku 5.5. The task is two sentences from a short list of numbers, and code checks the result.
+- Tokens per run: about 600 input and 120 output (estimate; the app prints the measured count when a key is set).
+- AI cost per month: under $0.01 at 20 runs (estimate).
+- Hosting and software per month: $0. It runs on a laptop with the Python standard library.
+- Volunteer minutes per month: about 2 minutes per update to read and approve, so about 40 minutes for 20 updates, against the planning estimate of 30 to 45 minutes each by hand.
+- What still works if the AI budget is zero: everything except the wording. The hiding, the proof, both views and a template update all run without AI.
 
 ## 5. Decisions that stay with a person
 
-List each decision your prototype leaves to a person, who makes it (a role), and what the agent prepares so that person can decide quickly.
-
-At a minimum, a person handles everything on the hand-off list in [`GUARDRAILS.md`](GUARDRAILS.md): someone who may be in danger, a donor who wants to discuss a large gift, a reporter, a question about someone's own data, a complaint about a partner, a message that looks like a scam, and anything the agent isn't sure about. Add the decisions your track raises, such as an individualized ask, a partnership commitment, releasing a research number, or a pass or hold decision on a new data field.
-
-- Decision / who decides / what the agent prepares:
-- Decision / who decides / what the agent prepares:
+- Releasing any research number / Executive Director or the research lead / the app prepares the safe view, the list of what it hid and why, and the proof that nothing can be worked out.
+- Changing who may see a metric (a release label) / the role named in `approved_by_role` / the app only reads labels and never changes them. Pending and internal metrics stay out of outside views.
+- Sending an update to a sponsor, donor or partner / App Partnerships Lead / the app prepares a draft with every number checked, and a person presses Approve.
+- Acting on a slipped goal (G07) / the goal's owner role, with the Executive Director / the app shows the goal, the change and the decision to make.
+- The app decides one thing alone: to hide more. It can never show more than the labels and the threshold allow.
 
 ## 6. Owner and backup
 
-The real impact comes when winning projects keep working with QWELL after the night.
-
-- Proposed owner at QWELL (a role):
-- Backup (a role):
-- Who on your team can answer questions in January, and how QWELL reaches them (a GitHub handle is enough):
-- What the owner does each week to keep it running:
+- Proposed owner at QWELL: App Partnerships Lead.
+- Backup: General Operations Lead.
+- Who can answer questions in January: TEAM_CONTACT
+- What the owner does each week: load the new week, read the leadership view, and approve or edit the drafts.
 
 ## 7. Portable export
 
-QWELL should be able to take its records out and load them somewhere else.
-
-- Format (CSV, JSON or Markdown):
-- What it contains (for example each record's stage, source, contact permissions and next action):
-- The command or button that produces it:
-- How to load it into another tool (a spreadsheet, Mailchimp, Attio, another CRM):
-- Anything that lives only inside a paid or third-party service:
+- Format: CSV and JSON.
+- What it contains: each survey row with its period, area, group, measure, count and value, with hidden numbers blank.
+- The command or button: `GET /api/scorer-csv?audience=public` on the app, or `python3 app/engine.py <table.csv> <out.csv>`.
+- How to load it elsewhere: open the CSV in any spreadsheet.
+- Anything that lives only in a paid service: nothing.
 
 ## 8. The January measure
 
-Name what QWELL should measure in a January pilot to see whether this helps. The QWELL team's drafts suggest these; use them or replace them:
-
-- Modern Organization Operations: share of signups completing a first task within seven days, repeat contributions, unassigned signups, and how often the lead had to step in.
-- Revenue and Community Manager Agents: relevant replies, qualified conversations, suppressed duplicates, and volunteer minutes per relationship advanced.
-- Impact Dashboards: the lag from a source update to a usable view.
-- Privacy-First by Design: whether a second volunteer can rerun the passing and failing cases and explain exactly what moves to a new device, and the review time for one proposed collection change.
-
-Baseline staff time is unverified, so measure it in the pilot.
-
-- Measure:
-- How it's collected without extra volunteer work:
-- Baseline (a planning estimate, labelled as one):
-- What would count as success after four weeks:
+- Measure: the lag from a source update to an approved, safe outside view, and the count of releases where the proof step found a recoverable group.
+- How it is collected: the app knows the source date and the time of approval.
+- Baseline: 30 to 45 minutes per update by hand (a planning estimate from the brief).
+- Success after four weeks: an approved outside update within 10 minutes of new data, and zero released tables that fail the disclosure scorer.
 
 ## 9. Data and privacy
 
-- Pack files and mock API endpoints your prototype uses:
-- Exactly which fields are sent to Claude, and which stay on the machine:
-- How contact preferences and opt-outs are honored for each purpose (fundraising appeals and program updates are separate):
-- How research or survey data is kept apart from relationship records:
-- Confirm that no answer-key file went into a prompt, and that you used the scorer instead:
-- What would need review before this touched real data:
+- Pack files and endpoints: `data/impact/dashboard/` and `/dashboard/goals`, `/dashboard/service-requests`, `/dashboard/metrics`, `/dashboard/survey-aggregates`, `/dashboard/live-drop`, `/dashboard/reset`, `/outbox`.
+- Fields sent to Claude: only numbers the chosen audience is already cleared to see (service totals and shown survey cells), with their period and definition. Hidden counts, internal metrics and anything person-level never leave the machine.
+- Contact preferences: the app sends nothing. Drafts go to the mock outbox, which refuses anyone who paused or opted out.
+- Research kept apart: the app works only from group summaries. It never reads row-level survey answers or relationship records.
+- No answer-key file went into a prompt or was read by us. We used `tools/score_disclosure.py`.
+- Before real data: QWELL's research review of the threshold and of the partner-hiding method, a check on tables with more than two total rows, and a privacy review of sending any number to an outside AI service.
 
 ## 10. Repo
 
-- Repo URL:
-- MIT License in the repo's root (required for judging; copy [`LICENSE`](LICENSE) from this pack): yes / no
-- Commit or tag to judge:
-- Screenshots or a short video (optional):
+- Repo URL: REPO_URL
+- MIT License in the repo's root: yes
+- Commit or tag to judge: the latest commit on `main`
+- Screenshots or a short video: none yet
