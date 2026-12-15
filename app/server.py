@@ -218,7 +218,7 @@ def summary(audience):
             usage = {"model": MODEL, "input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
                      "cost_usd": round(cost, 5), "price_note": "estimate at assumed list price"}
             c = check(text)
-            if text and c.get("ok") and "—" not in text:
+            if text and c.get("ok") and chr(0x2014) not in text:
                 out = {"text": text, "source": "claude", "label": "written by Claude, numbers checked",
                        "facts": facts, "usage": usage}
             else:

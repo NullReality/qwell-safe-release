@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe Release | QWELL (fictional data)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#24212B;--muted:rgba(36,33,43,.72);--pink:#E44B7E;--white:#fff;--quiet:#F5F1EC;--track:#E6E0D9;--lav:#D1C4EB;--peach:#FFD6B6;--blush:#FABFC5}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:500;font-size:16px;line-height:24px;color:var(--ink);background:linear-gradient(180deg,#FAC1AC,#FFDC94 30%,#FAC1AC 65%,#D5AFE2);background-attachment:fixed;min-height:100vh}
+main{max-width:1120px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:32px;line-height:40px;font-weight:800;margin:0}
+h2{font-size:20px;line-height:28px;font-weight:800;margin:0 0 4px}
+h3{font-size:16px;line-height:20px;font-weight:700;margin:16px 0 8px}
+p{margin:4px 0}
+.sub{color:var(--muted)}
+.small{font-size:14px;line-height:20px;font-weight:600;color:var(--muted)}
+.card{background:var(--white);border-radius:24px;padding:24px;margin-top:16px}
+.banner{background:var(--ink);color:#fff;border-radius:12px;padding:8px 16px;font-size:14px;font-weight:600;margin-top:12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill,button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--white);color:var(--ink)}
+.pill[aria-pressed=true]{background:var(--ink);color:#fff}
+button.primary{background:var(--ink);color:#fff}
+button.quiet{background:var(--quiet)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.big{font-size:32px;line-height:40px;font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.tile{background:var(--quiet);border-radius:16px;padding:16px}
+.goal{background:var(--quiet);border-radius:16px;padding:12px 16px;margin-top:8px}
+.goal.exception{background:var(--blush)}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700;background:var(--white);border:1px solid var(--track)}
+.tag.off{background:var(--ink);color:#fff}
+.tag.risk{background:var(--peach)}
+.tag.ok{background:var(--white)}
+.decision{margin-top:8px;padding:8px 12px;background:var(--white);border-radius:12px;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--track);padding:6px 8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--quiet);font-weight:700}
+td.hid{background:repeating-linear-gradient(45deg,var(--quiet),var(--quiet) 6px,var(--track) 6px,var(--track) 12px);font-weight:700;text-align:center;cursor:help}
+td.hid.prot{background:repeating-linear-gradient(135deg,#fff,#fff 6px,var(--lav) 6px,var(--lav) 12px)}
+select{font:inherit;font-weight:600;padding:8px 12px;border-radius:12px;border:1px solid var(--track);background:var(--quiet)}
+.proof{background:var(--quiet);border-radius:16px;padding:16px}
+.arith{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#fff;border-radius:8px;padding:6px 10px;display:block;margin:4px 0 8px}
+.draft{background:var(--quiet);border-radius:16px;padding:16px;margin:12px 0;font-size:18px;line-height:28px}
+.badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;background:var(--ink);color:#fff}
+.badge.no{background:var(--pink)}
+.wrap{overflow-x:auto}
+#toast{min-height:24px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <h1>Safe Release</h1>
+  <p class="sub">One set of numbers. Several audiences. A check that runs before any number leaves QWELL.</p>
+  <div class="banner">Every figure on this page is fictional. Data after 2026-11-30 is simulated. Nothing here is sent to a real person.</div>
+
+  <div class="pills" id="pills" role="group" aria-label="Audience"></div>
+  <p class="small" id="audnote"></p>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><h2>This week</h2><p class="small" id="fresh"></p></div>
+      <div class="row">
+        <button class="primary" id="drop">New week arrives</button>
+        <button class="quiet" id="reset">Reset</button>
+      </div>
+    </div>
+    <p id="toast" aria-live="polite"></p>
+    <div id="service"></div>
+    <h3 id="goalsTitle">Goals</h3>
+    <div id="goals"></div>
+  </section>
+
+  <section class="card">
+    <h2>Safe to share</h2>
+    <p class="sub">Survey results, checked before you share them. Small groups stay hidden so nobody can be picked out.</p>
+    <div id="surveyBody"></div>
+  </section>
+
+  <section class="card">
+    <h2>Draft update</h2>
+    <p class="sub">Two sentences for this audience, built only from the numbers shown above. You approve it before anything happens.</p>
+    <div class="row"><button class="primary" id="draftBtn">Write the draft</button></div>
+    <div id="draftBody"></div>
+  </section>
+
+  <section class="card">
+    <h2>Sponsor card (warm-up)</h2>
+    <p class="small">Fictional rows, typed in for the demo. They are not in any data file.</p>
+    <div id="sponsor"></div>
+  </section>
+</main>
+
+<script>
+var AUD = [["leadership","Clayton (private)"],["civic_partner","Civic partner"],["business_partner","Business partner"],["donor","Donor"],["public","Public"]];
+var audience = "leadership", view = null, draft = null;
+var measure = null, segment = "housing_insecure";
+var MEASURES = {survey_loneliness_mean:"Loneliness score (mean, 3 to 9)",survey_pct_lonely:"Share who scored lonely (6 or more)",survey_pct_part_of_community:"Share who feel part of a community",survey_pct_visited_affirming_business_30d:"Share who visited an affirming business in 30 days",survey_pct_feel_valued:"Share who feel valued"};
+var SEGS = {housing_insecure:"Respondents with unstable housing",all_respondents:"All respondents"};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function day(iso){if(!iso)return"";var p=iso.split("-");return["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1]-1]+" "+(+p[2])+", "+p[0]}
+function api(path,method,body){return fetch(path,{method:method||"GET",body:body}).then(function(r){return r.json()})}
+
+function pills(){
+  $("pills").innerHTML = AUD.map(function(a){return '<button class="pill" aria-pressed="'+(a[0]===audience)+'" data-a="'+a[0]+'">'+a[1]+'</button>'}).join("");
+  $("audnote").textContent = audience==="leadership" ? "Private view for the Executive Director. It shows everything, with small survey groups still hidden." : "This is what leaves QWELL for this audience. Only approved numbers appear.";
+}
+$("pills").onclick=function(e){var a=e.target.getAttribute("data-a");if(a){audience=a;draft=null;$("draftBody").innerHTML="";pills();load()}};
+
+function load(){
+  return api("/api/view?audience="+audience).then(function(v){
+    if(v.error){$("toast").textContent=v.error;return}
+    view=v;renderWeek();renderSurvey();
+  }).catch(function(){$("toast").textContent="The page could not reach its server."});
+}
+
+function renderWeek(){
+  var v=view,s=v.service;
+  $("fresh").textContent="Last source update: "+day(v.latest_source_date)+". "+(v.live_drop_loaded?"The week of Nov 30, 2026 is loaded (simulated).":"The week of Nov 30, 2026 has not arrived yet.");
+  $("drop").disabled=v.live_drop_loaded;
+  var h="";
+  if(s.blocked){h='<p>'+esc(s.blocked)+'</p>'}
+  else{
+    h+='<h3>'+esc(s.program)+': requests for a resource connection</h3>';
+    h+='<div class="tiles">'+
+      '<div class="tile"><div class="small">Requests received</div><div class="big">'+s.total_received.toLocaleString()+'</div><div class="small">Counts requests. One person can make several.</div></div>'+
+      '<div class="tile"><div class="small">Requests fulfilled</div><div class="big">'+s.total_fulfilled.toLocaleString()+'</div><div class="small">'+esc(s.definition)+'.</div></div>'+
+      '<div class="tile"><div class="small">Fulfilled, out of requests received</div><div class="big">'+esc(s.rate_display)+'</div><div class="small">'+s.total_fulfilled.toLocaleString()+' of '+s.total_received.toLocaleString()+'. Total fulfilled divided by total received.</div></div></div>';
+    h+='<p class="small">Period: '+day(s.period_start)+' to '+day(s.period_end)+' ('+s.weeks_counted+' weeks). Last source update: '+day(s.last_source_update)+'. Refresh: '+esc(s.refresh)+'. Out of: '+esc(s.denominator)+'.</p>';
+    h+='<p class="small">A fulfilled request is a service delivered. It is not proof that anyone\'s wellbeing changed.</p>';
+    h+='<div class="wrap"><table style="margin-top:8px"><tr><th>Week</th><th>Received</th><th>Fulfilled</th><th>Rate</th></tr>'+
+      s.recent_weeks.map(function(w){return '<tr><td>'+day(w.week_start)+' to '+day(w.week_end)+(w.simulated?' (simulated)':'')+'</td><td>'+w.received+'</td><td>'+w.fulfilled+'</td><td>'+esc(w.rate_display)+'</td></tr>'}).join("")+'</table></div>';
+    if(s.zero_request_weeks.length){h+='<p class="small">Week of '+s.zero_request_weeks.map(day).join(", ")+': No requests. It has no rate and is not averaged in.</p>'}
+  }
+  $("service").innerHTML=h;
+  var lead=audience==="leadership";
+  $("goalsTitle").textContent=lead?"Goals, worst first":"Goals approved for this audience";
+  var names={off_track:["Off track","off"],at_risk:["At risk","risk"],on_track:["On track","ok"]};
+  var firstEx=true;
+  $("goals").innerHTML=v.goals.length?v.goals.map(function(g){
+    var n=names[g.status]||[g.status,"ok"],ex=g.status!=="on_track",out="";
+    out+='<div class="goal'+(ex&&lead?' exception':'')+'"><div class="row" style="justify-content:space-between"><div><b>'+esc(g.goal_id)+'. '+esc(g.objective)+'</b></div><span class="tag '+n[1]+'">'+n[0]+'</span></div>';
+    out+='<div>Now <b>'+esc(g.current)+'</b> '+esc(g.unit)+'. Target '+esc(g.target)+'.</div>';
+    out+='<div class="small">Period: '+esc(g.period)+'. As of '+day(g.as_of)+'. '+esc(g.status_rule)+'</div>';
+    if(lead&&ex){
+      if(firstEx){out+='<div class="small" style="color:var(--ink)">This is the exception that needs you first.</div>';firstEx=false}
+      if(g.goal_id==="G07"){out+='<div class="decision">Decision for the '+esc(g.owner_role)+': the new week pulled fulfilled requests under the target. Decide this week whether to add navigator hours or pause new intake. Owner: '+esc(g.owner_role)+'.</div>'}
+      else{out+='<div class="small" style="color:var(--ink)">Owner: '+esc(g.owner_role)+'.</div>'}
+    }
+    return out+'</div>';
+  }).join(""):'<p>No goals are approved for this audience.</p>';
+}
+
+function renderSurvey(){
+  var sv=view.survey,el=$("surveyBody");
+  if(sv.blocked){el.innerHTML='<div class="proof"><b>Nothing to share here.</b><p>'+esc(sv.blocked)+'</p></div>';return}
+  var rows=sv.rows,ms=[],segs=[],areas=[],periods=[];
+  rows.forEach(function(r){if(ms.indexOf(r.measure)<0)ms.push(r.measure);if(segs.indexOf(r.segment)<0)segs.push(r.segment);if(areas.indexOf(r.area)<0)areas.push(r.area);if(periods.indexOf(r.period)<0)periods.push(r.period)});
+  if(ms.indexOf(measure)<0)measure=ms[0];
+  if(segs.indexOf(segment)<0)segment=segs[0];
+  var cell={};rows.forEach(function(r){if(r.measure===measure&&r.segment===segment)cell[r.period+"|"+r.area]=r});
+  var h='<div class="grid2"><div><div class="row" style="margin:12px 0"><select id="mSel" aria-label="Measure">'+ms.map(function(m){return '<option value="'+m+'"'+(m===measure?' selected':'')+'>'+esc(MEASURES[m]||m)+'</option>'}).join("")+'</select><select id="sSel" aria-label="Segment">'+segs.map(function(s){return '<option value="'+s+'"'+(s===segment?' selected':'')+'>'+esc(SEGS[s]||s)+'</option>'}).join("")+'</select></div>';
+  h+='<div class="wrap"><table><tr><th>Period</th>'+areas.map(function(a){return '<th>'+esc(a)+'</th>'}).join("")+'</tr>';
+  periods.forEach(function(p){h+='<tr><td><b>'+esc(p)+'</b></td>'+areas.map(function(a){var r=cell[p+"|"+a];
+    if(!r)return '<td></td>';
+    if(r.status==="hidden_small")return '<td class="hid" title="Hidden: fewer than '+sv.min_cell+' people answered.">hidden</td>';
+    if(r.status==="hidden_protective")return '<td class="hid prot" title="Hidden: protects a nearby small group. '+esc(r.status_reason)+'">hidden</td>';
+    if(r.n==null||r.value==null)return '<td class="hid" title="Hidden.">hidden</td>';
+    return '<td><b>'+r.value+'</b><br><span class="small">of '+r.n+' people</span></td>'}).join("")+'</tr>'});
+  h+='</table></div>';
+  h+='<p class="small">Each cell shows the value and how many people answered. FY2026 runs Dec 2025 to Nov 2026. Last source update: '+day(view.latest_source_date)+'. These are survey answers from different people each quarter. They do not show that a program caused a change.</p>';
+  h+='<p class="small"><span class="tag">hidden, striped grey</span> fewer than '+sv.min_cell+' people answered. <span class="tag" style="background:var(--lav)">hidden, striped lilac</span> protects a nearby small group. A hidden cell is never zero.</p>';
+  if(sv.excluded_measures&&sv.excluded_measures.length){h+='<p class="small">Not approved for this audience: '+sv.excluded_measures.map(function(m){return esc(MEASURES[m.metric_key]||m.metric_key)+' ('+esc(m.approval_status).replace("_"," ")+')'}).join("; ")+'.</p>'}
+  h+='</div>';
+  var p=sv.proof||{};
+  function attack(a){return '<div>'+esc(a.target.period)+', '+esc(a.target.area)+', '+esc(SEGS[a.target.segment]||a.target.segment)+'<br><span class="small">'+esc(a.method)+'</span><code class="arith">'+esc(a.arithmetic)+'</code></div>'}
+  h+='<div class="proof"><h3 style="margin-top:0">Can it be worked out?</h3>';
+  h+='<p><b>Before our check</b></p>'+((p.before||[]).length?'<p class="small">A reader could subtract the shown groups from a total and get the hidden count back:</p>'+p.before.map(attack).join(""):'<p class="small">No subtraction worked.</p>');
+  h+='<p><b>After our check</b></p>'+((p.after||[]).length?p.after.map(attack).join(""):'<p>Nothing can be worked out.</p>');
+  h+='<p><span class="badge'+(p.passes?'':' no')+'">'+(p.passes?'Safe to share':'Not safe yet')+'</span></p>';
+  h+='<p class="small">'+(audience==="leadership"?'Private view: small groups are hidden, nearby groups are not.':'Hidden for being small: '+p.cells_hidden_small+' group(s). Hidden to protect them: '+p.cells_hidden_protective+' group(s).')+' Still shown: '+p.rows_shown+' of '+p.rows_total+' numbers ('+p.pct_rows_shown+'%).</p></div></div>';
+  el.innerHTML=h;
+  $("mSel").onchange=function(){measure=this.value;renderSurvey()};
+  $("sSel").onchange=function(){segment=this.value;renderSurvey()};
+}
+
+$("drop").onclick=function(){api("/api/live-drop","POST").then(function(r){$("toast").textContent=r.message||"";draft=null;$("draftBody").innerHTML="";load()})};
+$("reset").onclick=function(){api("/api/reset","POST").then(function(r){$("toast").textContent=r.message||"";draft=null;$("draftBody").innerHTML="";load()})};
+
+$("draftBtn").onclick=function(){
+  $("draftBody").innerHTML='<p class="small">Writing...</p>';
+  api("/api/summary?audience="+audience,"POST").then(function(d){draft=d;
+    var h='<div class="draft">'+esc(d.text)+'</div><div class="row"><span class="badge'+(d.verified?'':' no')+'">'+(d.verified?'Every number checked against the shown data':'Number check failed')+'</span><span class="tag">Draft, '+esc(d.label)+'</span>';
+    if(d.usage){h+='<span class="tag">'+d.usage.input_tokens+' tokens in, '+d.usage.output_tokens+' out, about $'+d.usage.cost_usd+' ('+esc(d.usage.price_note)+')</span>'}
+    h+='</div><div class="row" style="margin-top:12px"><button class="primary" id="approve"'+(d.verified?'':' disabled')+'>Approve</button><span id="approved" class="small"></span></div>';
+    $("draftBody").innerHTML=h;
+    $("approve").onclick=function(){this.disabled=true;api("/api/approve","POST",JSON.stringify({text:draft.text})).then(function(r){
+      $("approved").textContent=(r.message||"")+(r.outbox&&r.outbox.id?" Outbox id "+r.outbox.id+", status "+String(r.outbox.status).replace(/_/g," ")+".":"")})};
+  });
+};
+
+// Sponsor card: the track's minimum demo, all in the browser. Fictional rows.
+var sRows=[["2026-12-07",12,9],["2026-12-08",8,6]];
+function renderSponsor(){
+  var rec=0,ful=0;sRows.forEach(function(r){rec+=r[1];ful+=r[2]});
+  var first=day(sRows[0][0]),last=day(sRows[sRows.length-1][0]);
+  var rate=rec?Math.round(1000*ful/rec)/10+"%":"No requests";
+  var h='<div class="tiles"><div class="tile"><div class="small">Program</div><div class="big" style="font-size:20px;line-height:28px">Resource navigation</div><div class="small">Period: '+first+' to '+last+'</div></div>'+
+    '<div class="tile"><div class="small">Requests received</div><div class="big">'+rec+'</div></div>'+
+    '<div class="tile"><div class="small">Requests fulfilled</div><div class="big">'+ful+'</div></div>'+
+    '<div class="tile"><div class="small">Fulfilled, out of requests received</div><div class="big">'+rate+'</div><div class="small">'+ful+' of '+rec+'</div></div></div>';
+  h+='<div class="wrap"><table style="margin-top:12px"><tr><th>Day</th><th>Received</th><th>Fulfilled</th><th>Rate</th></tr>'+sRows.map(function(r){return '<tr><td>'+day(r[0])+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(r[1]?Math.round(1000*r[2]/r[1])/10+"%":"No requests")+'</td></tr>'}).join("")+'</table></div>';
+  h+='<p class="small">Latest day included: '+last+'. The rate is total fulfilled divided by total received.</p>';
+  h+='<div class="draft">'+(rec?'From '+first+' to '+last+', the program you sponsor fulfilled '+ful+' of '+rec+' requests for a resource connection, which is '+rate+' of the requests received.':'No requests came in from '+first+' to '+last+'.')+'</div>';
+  h+='<p class="small">A fulfilled request is a service delivered. Fictional figures.</p>';
+  h+='<div class="row"><button class="primary" id="addDay"'+(sRows.length>2?' disabled':'')+'>Add Dec 9</button><button class="quiet" id="sReset">Start over</button></div>';
+  $("sponsor").innerHTML=h;
+  $("addDay").onclick=function(){sRows.push(["2026-12-09",5,3]);renderSponsor()};
+  $("sReset").onclick=function(){sRows=sRows.slice(0,2);renderSponsor()};
+}
+
+pills();renderSponsor();load();
+</script>
+</body>
+</html>
