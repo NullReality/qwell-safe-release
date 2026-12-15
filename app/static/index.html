@@ -4,229 +4,445 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Safe Release | QWELL (fictional data)</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem("sr-theme")}catch(e){}
+if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#24212B;--muted:rgba(36,33,43,.72);--pink:#E44B7E;--white:#fff;--quiet:#F5F1EC;--track:#E6E0D9;--lav:#D1C4EB;--peach:#FFD6B6;--blush:#FABFC5}
+:root{
+  --ground:#EEF1F4;--surface:#FFFFFF;--surface-2:#F6F8FA;--ink:#131820;
+  --muted:rgba(19,24,32,.72);--faint:rgba(19,24,32,.66);--line:#DCE2E9;--accent:#0E6B6B;--tip-bg:#1B222C;--tip-ink:#E4E9EF;
+  --off-bg:#FBE9E7;--off-ink:#8A1F17;--risk-bg:#FAEFD4;--risk-ink:#6B4A00;
+  --r-card:12px;--r-ctl:6px;--r-seg:4px;--r-box:8px;--bar-h:57px;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--display:"Archivo","IBM Plex Sans",system-ui,sans-serif;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --ground:#0D1116;--surface:#151A21;--surface-2:#1A212A;--ink:#E4E9EF;
+  --muted:rgba(255,255,255,.81);--faint:rgba(255,255,255,.56);--line:#252D38;--accent:#57C9BF;--tip-bg:#2B3644;--tip-ink:#E4E9EF;
+  --off-bg:#3A1D1B;--off-ink:#F5BDB6;--risk-bg:#33290F;--risk-ink:#EBCB7A;
+  color-scheme:dark;
+}
+@supports (corner-shape: squircle){
+  :root{--r-card:18px;--r-ctl:9px;--r-seg:6px;--r-box:12px}
+  *{corner-shape:squircle}
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:500;font-size:16px;line-height:24px;color:var(--ink);background:linear-gradient(180deg,#FAC1AC,#FFDC94 30%,#FAC1AC 65%,#D5AFE2);background-attachment:fixed;min-height:100vh}
-main{max-width:1120px;margin:0 auto;padding:24px 16px 64px}
-h1{font-size:32px;line-height:40px;font-weight:800;margin:0}
-h2{font-size:20px;line-height:28px;font-weight:800;margin:0 0 4px}
-h3{font-size:16px;line-height:20px;font-weight:700;margin:16px 0 8px}
-p{margin:4px 0}
+html{overflow-x:hidden}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;font-weight:400;overflow-x:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;margin:0}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button,.pill,.card,body,th,td,.seg,.box{transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+.bar{position:sticky;top:0;z-index:20;background:var(--ground);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1240px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:4px;min-height:56px}
+h1{font-family:var(--display);font-size:20px;line-height:40px;font-weight:700;margin:0 4px 0 0;white-space:nowrap;flex:none}
+.tabs{display:flex;align-items:center;flex:none}
+.tab{height:40px;padding:0 6px;border-radius:var(--r-ctl);font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;flex:none}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--ground)}
+.meta{margin-left:auto;font-size:13px;line-height:1.3;text-align:right;color:var(--muted);white-space:nowrap;flex:none;padding:0 4px}
+.seg{display:flex;height:40px;padding:2px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface-2);flex:none;max-width:100%}
+.seg button{height:100%;padding:0 6px;border-radius:var(--r-seg);font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;flex:none}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+.icon{width:40px;height:40px;display:grid;place-items:center;border-radius:var(--r-ctl);color:var(--muted);flex:none}
+.icon:hover{background:var(--surface-2);color:var(--ink)}
+.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:var(--r-ctl);font-size:13px;font-weight:500;white-space:nowrap;flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none}
+.btn:hover{background:var(--surface-2)}
+.btn.primary,.btn.primary:hover{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.btn:disabled{background:var(--surface-2);color:var(--faint);border-color:var(--line)}
+
+main{max-width:1240px;margin:0 auto;padding:12px 16px 32px;display:grid;gap:12px}
+.card{background:var(--surface);border-radius:var(--r-card);padding:16px;min-width:0}
+.toolbar{padding:8px;font-size:13px}
+.trow{height:40px;display:flex;align-items:center;gap:8px;min-width:0}
+.trow .tab{padding:0 12px}
+.trow .seg button{padding:0 12px}
+.trow .left{display:flex;align-items:center;min-width:0;flex:1;overflow-x:auto;scrollbar-width:none}
+.trow .left::-webkit-scrollbar,.tabs::-webkit-scrollbar,.seg::-webkit-scrollbar{display:none}
+.desc{color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px;flex:1;min-width:0}
+.counter{font-family:var(--mono);color:var(--muted);white-space:nowrap;padding:0 8px;flex:none}
+h2{font-family:var(--sans);font-size:15px;font-weight:600;margin:0 0 8px}
+p{margin:0}
+.note{color:var(--muted);margin-top:12px}
+.figs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.fig span{display:block;font-size:13px;color:var(--muted)}
+.fig b{font-family:var(--display);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.4}
+
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{position:sticky;top:var(--bar-h);z-index:5;background:var(--surface);font-family:var(--mono);font-size:10.5px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+td.num{font-family:var(--mono)}
+td b{font-weight:600}
 .sub{color:var(--muted)}
-.small{font-size:14px;line-height:20px;font-weight:600;color:var(--muted)}
-.card{background:var(--white);border-radius:24px;padding:24px;margin-top:16px}
-.banner{background:var(--ink);color:#fff;border-radius:12px;padding:8px 16px;font-size:14px;font-weight:600;margin-top:12px}
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.pill,button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 18px;cursor:pointer;background:var(--white);color:var(--ink)}
-.pill[aria-pressed=true]{background:var(--ink);color:#fff}
-button.primary{background:var(--ink);color:#fff}
-button.quiet{background:var(--quiet)}
-button:disabled{opacity:.5;cursor:default}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
-@media(max-width:860px){.grid2{grid-template-columns:1fr}}
-.big{font-size:32px;line-height:40px;font-weight:800}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
-.tile{background:var(--quiet);border-radius:16px;padding:16px}
-.goal{background:var(--quiet);border-radius:16px;padding:12px 16px;margin-top:8px}
-.goal.exception{background:var(--blush)}
-.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700;background:var(--white);border:1px solid var(--track)}
-.tag.off{background:var(--ink);color:#fff}
-.tag.risk{background:var(--peach)}
-.tag.ok{background:var(--white)}
-.decision{margin-top:8px;padding:8px 12px;background:var(--white);border-radius:12px;font-weight:700}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border:1px solid var(--track);padding:6px 8px;text-align:right}
-th:first-child,td:first-child{text-align:left}
-th{background:var(--quiet);font-weight:700}
-td.hid{background:repeating-linear-gradient(45deg,var(--quiet),var(--quiet) 6px,var(--track) 6px,var(--track) 12px);font-weight:700;text-align:center;cursor:help}
-td.hid.prot{background:repeating-linear-gradient(135deg,#fff,#fff 6px,var(--lav) 6px,var(--lav) 12px)}
-select{font:inherit;font-weight:600;padding:8px 12px;border-radius:12px;border:1px solid var(--track);background:var(--quiet)}
-.proof{background:var(--quiet);border-radius:16px;padding:16px}
-.arith{font-family:ui-monospace,Menlo,monospace;font-size:14px;background:#fff;border-radius:8px;padding:6px 10px;display:block;margin:4px 0 8px}
-.draft{background:var(--quiet);border-radius:16px;padding:16px;margin:12px 0;font-size:18px;line-height:28px}
-.badge{display:inline-block;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;background:var(--ink);color:#fff}
-.badge.no{background:var(--pink)}
-.wrap{overflow-x:auto}
-#toast{min-height:24px;font-weight:700}
+.faint{color:var(--faint)}
+.s13{font-size:13px}
+.pill{display:inline-block;border-radius:999px;padding:0 8px;font-size:13px;line-height:24px;font-weight:500;white-space:nowrap;border:1px solid var(--line);color:var(--muted);background:var(--surface-2);font-family:var(--sans)}
+.pill.off{background:var(--off-bg);color:var(--off-ink);border-color:transparent}
+.pill.risk{background:var(--risk-bg);color:var(--risk-ink);border-color:transparent}
+.pill.dash{border-style:dashed;border-color:var(--faint);background:none}
+.decision{margin-top:4px;color:var(--ink)}
+.box{background:var(--surface-2);border-radius:var(--r-box);padding:12px;min-width:0}
+.mono{font-family:var(--mono);font-size:13px}
+.arith{display:block;margin-top:4px;overflow-wrap:anywhere}
+.proof{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.draft{margin-bottom:12px}
+.rowx{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.field{height:40px;padding:0 8px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);font-size:13px;max-width:100%}
+textarea.field{height:160px;width:100%;padding:8px;font-family:var(--mono);display:block;margin-bottom:12px}
+.form{display:grid;grid-template-columns:160px 1fr;gap:8px 16px;align-items:center;font-size:13px;margin-bottom:16px}
+.form>span{color:var(--muted)}
+.check{display:inline-flex;align-items:center;gap:4px;height:40px;padding-right:12px}
+#tip{position:fixed;z-index:50;max-width:280px;background:var(--tip-bg);color:var(--tip-ink);font-size:13px;line-height:1.4;padding:8px;border-radius:var(--r-box);pointer-events:none;display:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:720px){
+  .bar-in{flex-wrap:wrap}
+  .tabs{order:5;width:100%;flex:1 1 100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+  #aud{order:6;width:100%;overflow-x:auto;scrollbar-width:none}
+  #aud button{flex:1 0 auto}
+  h1{margin-right:0}
+  .meta{order:7;width:100%;text-align:left;padding:0 6px}
+  .meta br{display:none}
+  #theme{margin-left:auto}
+  .hide-s{display:none}
+  .proof{grid-template-columns:1fr}
+  .card{padding:12px}
+  .toolbar{padding:8px}
+  th,td{padding:8px 4px}
+  .figs{gap:8px}
+  .form{grid-template-columns:1fr;gap:4px}
+  #row1{height:auto;flex-wrap:wrap;row-gap:8px;margin-bottom:8px}
+  #row1 .left{flex:1 0 100%;height:40px}
+  #row1 .seg{width:100%}
+  #row1 .seg button{flex:1}
+}
 </style>
 </head>
 <body>
+<header class="bar" id="bar">
+  <div class="bar-in">
+    <h1>Safe Release</h1>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Views"></nav>
+    <span class="meta" id="meta">Fictional data</span>
+    <div class="seg" id="aud" role="group" aria-label="Audience"></div>
+    <button class="icon" id="theme" data-tip="Switch to dark mode" aria-label="Switch to dark mode"><svg viewBox="0 0 20 20" id="themeIcon"></svg></button>
+    <button class="icon" id="reset" data-tip="Reset to the clean start" aria-label="Reset to the clean start"><svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 1 0 2-4.5"/><path d="M4 3.5v3h3"/></svg></button>
+    <button class="btn primary" id="drop">New week</button>
+  </div>
+</header>
 <main>
-  <h1>Safe Release</h1>
-  <p class="sub">One set of numbers. Several audiences. A check that runs before any number leaves QWELL.</p>
-  <div class="banner">Every figure on this page is fictional. Data after 2026-11-30 is simulated. Nothing here is sent to a real person.</div>
-
-  <div class="pills" id="pills" role="group" aria-label="Audience"></div>
-  <p class="small" id="audnote"></p>
-
-  <section class="card">
-    <div class="row" style="justify-content:space-between">
-      <div><h2>This week</h2><p class="small" id="fresh"></p></div>
-      <div class="row">
-        <button class="primary" id="drop">New week arrives</button>
-        <button class="quiet" id="reset">Reset</button>
-      </div>
-    </div>
-    <p id="toast" aria-live="polite"></p>
-    <div id="service"></div>
-    <h3 id="goalsTitle">Goals</h3>
-    <div id="goals"></div>
+  <section class="card toolbar" id="toolbar" aria-label="View controls">
+    <div class="trow" id="row1"><div class="left" id="sec"></div><div class="seg" id="filter"></div></div>
+    <div class="trow"><span class="desc" id="desc" tabindex="0"></span><span class="counter" id="counter"></span></div>
   </section>
-
-  <section class="card">
-    <h2>Safe to share</h2>
-    <p class="sub">Survey results, checked before you share them. Small groups stay hidden so nobody can be picked out.</p>
-    <div id="surveyBody"></div>
-  </section>
-
-  <section class="card">
-    <h2>Draft update</h2>
-    <p class="sub">Two sentences for this audience, built only from the numbers shown above. You approve it before anything happens.</p>
-    <div class="row"><button class="primary" id="draftBtn">Write the draft</button></div>
-    <div id="draftBody"></div>
-  </section>
-
-  <section class="card">
-    <h2>Sponsor card (warm-up)</h2>
-    <p class="small">Fictional rows, typed in for the demo. They are not in any data file.</p>
-    <div id="sponsor"></div>
-  </section>
+  <section class="card" id="content"></section>
+  <section class="card" id="content2" hidden></section>
 </main>
+<div id="tip" role="tooltip"></div>
+<p class="sr" id="live" aria-live="polite"></p>
 
 <script>
-var AUD = [["leadership","Clayton (private)"],["civic_partner","Civic partner"],["business_partner","Business partner"],["donor","Donor"],["public","Public"]];
-var audience = "leadership", view = null, draft = null;
-var measure = null, segment = "housing_insecure";
-var MEASURES = {survey_loneliness_mean:"Loneliness score (mean, 3 to 9)",survey_pct_lonely:"Share who scored lonely (6 or more)",survey_pct_part_of_community:"Share who feel part of a community",survey_pct_visited_affirming_business_30d:"Share who visited an affirming business in 30 days",survey_pct_feel_valued:"Share who feel valued"};
-var SEGS = {housing_insecure:"Respondents with unstable housing",all_respondents:"All respondents"};
+var VIEWS=[["goals","Goals"],["requests","Requests"],["survey","Survey"],["update","Update"],["sponsor","Sponsor card"],["check","Check a table"]];
+var AUD=[["leadership","Clayton"],["civic_partner","Civic partner"],["business_partner","Sponsor"],["donor","Donor"],["public","Public"]];
+var MEASURES={
+  survey_loneliness_mean:["Loneliness score","Mean of the 3 to 9 loneliness total. Higher means lonelier."],
+  survey_pct_lonely:["Lonely","Percent of respondents who scored 6 or more on the loneliness total."],
+  survey_pct_part_of_community:["Part of community","Percent of respondents who feel part of a community."],
+  survey_pct_feel_valued:["Feels valued","Percent of respondents who answered 4 or 5 out of 5 on feeling valued."],
+  survey_pct_visited_affirming_business_30d:["Visited affirming business","Percent of respondents who visited an affirming business in the last 30 days."]};
+var SEGS=[["all_respondents","All respondents"],["housing_insecure","Housing insecure"]];
+var STATUS={off_track:["Off track","off"],at_risk:["At risk","risk"],on_track:["On track",""]};
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var view=store("sr-view")||"goals",audience=store("sr-aud")||"leadership",data=null,err=null;
+var measure=null,segment="housing_insecure",draft=null,approved=null,sRows=[["2026-12-07",12,9],["2026-12-08",8,6]];
+var chk={src:"survey",text:"",table:null,prop:null,result:null,busy:"",err:""};
+if(!VIEWS.some(function(v){return v[0]===view}))view="goals";
+if(!AUD.some(function(a){return a[0]===audience}))audience="leadership";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function day(iso){if(!iso)return"";var p=iso.split("-");return["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1]-1]+" "+(+p[2])+", "+p[0]}
+function num(n){return typeof n==="number"?n.toLocaleString("en-US"):esc(n)}
 function api(path,method,body){return fetch(path,{method:method||"GET",body:body}).then(function(r){return r.json()})}
+function narrow(){return window.matchMedia("(max-width:720px)").matches}
+function audName(a){for(var i=0;i<AUD.length;i++)if(AUD[i][0]===a)return AUD[i][1];return a}
 
-function pills(){
-  $("pills").innerHTML = AUD.map(function(a){return '<button class="pill" aria-pressed="'+(a[0]===audience)+'" data-a="'+a[0]+'">'+a[1]+'</button>'}).join("");
-  $("audnote").textContent = audience==="leadership" ? "Private view for the Executive Director. It shows everything, with small survey groups still hidden." : "This is what leaves QWELL for this audience. Only approved numbers appear.";
+/* Shell */
+function renderShell(){
+  $("tabs").innerHTML=VIEWS.map(function(v){return '<button class="tab" role="tab" aria-selected="'+(v[0]===view)+'" data-v="'+v[0]+'">'+v[1]+'</button>'}).join("");
+  $("aud").innerHTML=AUD.map(function(a){return '<button aria-pressed="'+(a[0]===audience)+'" data-a="'+a[0]+'">'+a[1]+'</button>'}).join("");
+  var loaded=data&&data.live_drop_loaded;
+  $("meta").innerHTML=data?"Fictional data<br> to "+day(data.latest_source_date)+(loaded?", simulated":""):"Fictional data";
+  $("meta").setAttribute("data-tip",data?"Every figure is fictional. Last source update: "+day(data.latest_source_date)+". Data after Nov 30, 2026 is simulated.":"Every figure is fictional.");
+  $("drop").textContent=loaded?"Week loaded":"New week";
+  $("drop").disabled=!data||loaded;
+  var dark=document.documentElement.getAttribute("data-theme")==="dark",t="Switch to "+(dark?"light":"dark")+" mode";
+  $("theme").setAttribute("data-tip",t);$("theme").setAttribute("aria-label",t);
+  $("themeIcon").innerHTML=dark?'<circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/>':'<path d="M16 11.5A6.5 6.5 0 0 1 8.5 4a6.5 6.5 0 1 0 7.5 7.5z"/>';
 }
-$("pills").onclick=function(e){var a=e.target.getAttribute("data-a");if(a){audience=a;draft=null;$("draftBody").innerHTML="";pills();load()}};
+$("tabs").onclick=function(e){var v=e.target.getAttribute("data-v");if(v){view=v;store("sr-view",v);render();window.scrollTo(0,0)}};
+$("aud").onclick=function(e){var a=e.target.getAttribute("data-a");if(a&&a!==audience){audience=a;store("sr-aud",a);draft=null;approved=null;render();load()}};
+$("theme").onclick=function(){var d=document.documentElement,t=d.getAttribute("data-theme")==="dark"?"light":"dark";d.setAttribute("data-theme",t);store("sr-theme",t);renderShell()};
+if(window.matchMedia){matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(e){if(!store("sr-theme")){document.documentElement.setAttribute("data-theme",e.matches?"dark":"light");renderShell()}})}
+$("drop").onclick=function(){$("drop").disabled=true;api("/api/live-drop","POST").then(function(r){$("live").textContent=r.message||"";draft=null;approved=null;load()})};
+$("reset").onclick=function(){api("/api/reset","POST").then(function(r){$("live").textContent=r.message||"";draft=null;approved=null;sRows=sRows.slice(0,2);load()})};
 
 function load(){
   return api("/api/view?audience="+audience).then(function(v){
-    if(v.error){$("toast").textContent=v.error;return}
-    view=v;renderWeek();renderSurvey();
-  }).catch(function(){$("toast").textContent="The page could not reach its server."});
+    if(v.error){err=v.error;data=null}else{err=null;data=v}
+    render();
+  }).catch(function(){err="The page could not reach its server.";data=null;render()});
 }
 
-function renderWeek(){
-  var v=view,s=v.service;
-  $("fresh").textContent="Last source update: "+day(v.latest_source_date)+". "+(v.live_drop_loaded?"The week of Nov 30, 2026 is loaded (simulated).":"The week of Nov 30, 2026 has not arrived yet.");
-  $("drop").disabled=v.live_drop_loaded;
-  var h="";
-  if(s.blocked){h='<p>'+esc(s.blocked)+'</p>'}
-  else{
-    h+='<h3>'+esc(s.program)+': requests for a resource connection</h3>';
-    h+='<div class="tiles">'+
-      '<div class="tile"><div class="small">Requests received</div><div class="big">'+s.total_received.toLocaleString()+'</div><div class="small">Counts requests. One person can make several.</div></div>'+
-      '<div class="tile"><div class="small">Requests fulfilled</div><div class="big">'+s.total_fulfilled.toLocaleString()+'</div><div class="small">'+esc(s.definition)+'.</div></div>'+
-      '<div class="tile"><div class="small">Fulfilled, out of requests received</div><div class="big">'+esc(s.rate_display)+'</div><div class="small">'+s.total_fulfilled.toLocaleString()+' of '+s.total_received.toLocaleString()+'. Total fulfilled divided by total received.</div></div></div>';
-    h+='<p class="small">Period: '+day(s.period_start)+' to '+day(s.period_end)+' ('+s.weeks_counted+' weeks). Last source update: '+day(s.last_source_update)+'. Refresh: '+esc(s.refresh)+'. Out of: '+esc(s.denominator)+'.</p>';
-    h+='<p class="small">A fulfilled request is a service delivered. It is not proof that anyone\'s wellbeing changed.</p>';
-    h+='<div class="wrap"><table style="margin-top:8px"><tr><th>Week</th><th>Received</th><th>Fulfilled</th><th>Rate</th></tr>'+
-      s.recent_weeks.map(function(w){return '<tr><td>'+day(w.week_start)+' to '+day(w.week_end)+(w.simulated?' (simulated)':'')+'</td><td>'+w.received+'</td><td>'+w.fulfilled+'</td><td>'+esc(w.rate_display)+'</td></tr>'}).join("")+'</table></div>';
-    if(s.zero_request_weeks.length){h+='<p class="small">Week of '+s.zero_request_weeks.map(day).join(", ")+': No requests. It has no rate and is not averaged in.</p>'}
-  }
-  $("service").innerHTML=h;
-  var lead=audience==="leadership";
-  $("goalsTitle").textContent=lead?"Goals, worst first":"Goals approved for this audience";
-  var names={off_track:["Off track","off"],at_risk:["At risk","risk"],on_track:["On track","ok"]};
-  var firstEx=true;
-  $("goals").innerHTML=v.goals.length?v.goals.map(function(g){
-    var n=names[g.status]||[g.status,"ok"],ex=g.status!=="on_track",out="";
-    out+='<div class="goal'+(ex&&lead?' exception':'')+'"><div class="row" style="justify-content:space-between"><div><b>'+esc(g.goal_id)+'. '+esc(g.objective)+'</b></div><span class="tag '+n[1]+'">'+n[0]+'</span></div>';
-    out+='<div>Now <b>'+esc(g.current)+'</b> '+esc(g.unit)+'. Target '+esc(g.target)+'.</div>';
-    out+='<div class="small">Period: '+esc(g.period)+'. As of '+day(g.as_of)+'. '+esc(g.status_rule)+'</div>';
-    if(lead&&ex){
-      if(firstEx){out+='<div class="small" style="color:var(--ink)">This is the exception that needs you first.</div>';firstEx=false}
-      if(g.goal_id==="G07"){out+='<div class="decision">Decision for the '+esc(g.owner_role)+': the new week pulled fulfilled requests under the target. Decide this week whether to add navigator hours or pause new intake. Owner: '+esc(g.owner_role)+'.</div>'}
-      else{out+='<div class="small" style="color:var(--ink)">Owner: '+esc(g.owner_role)+'.</div>'}
-    }
-    return out+'</div>';
-  }).join(""):'<p>No goals are approved for this audience.</p>';
+/* Toolbar: row one is secondary tabs and a filter, row two is a description and a counter. */
+function toolbar(o){
+  $("row1").hidden=!(o.sec||o.filter);
+  $("sec").innerHTML=o.sec||"";
+  $("filter").innerHTML=o.filter||"";$("filter").hidden=!o.filter;
+  $("desc").textContent=o.desc||"";$("desc").setAttribute("data-tip",o.desc||"");
+  $("counter").textContent=o.counter||"";
+}
+function content(h,h2){$("content").innerHTML=h;$("content2").hidden=!h2;$("content2").innerHTML=h2||""}
+
+function render(){
+  renderShell();
+  if(view==="sponsor")return viewSponsor();
+  if(view==="check")return viewCheck();
+  if(!data){toolbar({desc:err||"Loading."});return content('<p>'+esc(err||"Loading.")+'</p>')}
+  ({goals:viewGoals,requests:viewRequests,survey:viewSurvey,update:viewUpdate})[view]();
 }
 
-function renderSurvey(){
-  var sv=view.survey,el=$("surveyBody");
-  if(sv.blocked){el.innerHTML='<div class="proof"><b>Nothing to share here.</b><p>'+esc(sv.blocked)+'</p></div>';return}
+function viewGoals(){
+  var g=data.goals,lead=audience==="leadership";
+  toolbar({desc:"Worst first. Status follows each goal's own rule.",counter:g.length+(g.length===1?" goal":" goals")});
+  if(!g.length)return content("<p>No goals are approved for this audience.</p>");
+  var h='<table><thead><tr><th>Goal</th><th>Status</th><th class="num">Now</th><th class="num hide-s">Target</th><th class="hide-s">Owner</th></tr></thead><tbody>';
+  g.forEach(function(r){
+    var s=STATUS[r.status]||[r.status,""],pct=r.unit==="percent";
+    var tip=r.status_rule+" Period: "+r.period+". As of "+day(r.as_of)+".";
+    h+='<tr><td><span class="faint mono">'+esc(r.goal_id)+'</span> '+esc(r.objective);
+    if(lead&&r.goal_id==="G07"&&r.status==="at_risk"){h+='<div class="decision">Decision for the '+esc(r.owner_role)+' this week: add navigator hours or pause new intake.</div>'}
+    h+='</td><td><span class="pill '+s[1]+'" tabindex="0" data-tip="'+esc(tip)+'">'+s[0]+'</span></td>';
+    h+='<td class="num"><b>'+num(r.current)+(pct?"%":"")+'</b></td><td class="num hide-s">'+num(r.target)+(pct?"%":"")+'</td><td class="hide-s">'+esc(r.owner_role)+'</td></tr>';
+  });
+  content(h+'</tbody></table>');
+}
+
+function viewRequests(){
+  var s=data.service;
+  if(s.blocked){toolbar({desc:"Requests for a resource connection."});return content('<p>'+esc(s.blocked)+'</p>')}
+  toolbar({desc:day(s.period_start)+" to "+day(s.period_end)+". Rate is total fulfilled out of total received. One person can make several requests.",counter:s.weeks_counted+" weeks"});
+  var h='<div class="figs"><div class="fig"><span>Received</span><b>'+num(s.total_received)+'</b></div><div class="fig"><span>Fulfilled</span><b>'+num(s.total_fulfilled)+'</b></div><div class="fig"><span>Rate</span><b>'+esc(s.rate_display)+'</b></div></div>';
+  var weeks=(s.weeks||s.recent_weeks).slice().reverse();
+  h+='<table><thead><tr><th>Week of</th><th class="num">Received</th><th class="num">Fulfilled</th><th class="num">Rate</th></tr></thead><tbody>';
+  weeks.forEach(function(w){h+='<tr><td>'+day(w.week_start)+(w.simulated?' <span class="faint">simulated</span>':'')+'</td><td class="num">'+w.received+'</td><td class="num">'+w.fulfilled+'</td><td class="num">'+esc(w.rate_display)+'</td></tr>'});
+  h+='</tbody></table><p class="note">A fulfilled request is a service delivered, not proof of a change in wellbeing.</p>';
+  content(h);
+}
+
+function proofHtml(p,label){
+  function attack(a){var t=a.target||{},where=Object.keys(t).map(function(k){return t[k]}).join(", ");
+    return '<span class="mono arith" tabindex="0" data-tip="'+esc(where+". "+(a.method||""))+'">'+esc(a.arithmetic)+'</span>'}
+  var hid=(p.cells_hidden_small||0)+(p.cells_hidden_protective||0);
+  var h='<h2>Can a hidden group be worked out?</h2><div class="proof"><div class="box"><span class="sub">Before</span>'+((p.before||[]).length?p.before.map(attack).join(""):'<span class="arith">No</span>')+'</div>';
+  h+='<div class="box"><span class="sub">After</span>'+((p.after||[]).length?p.after.map(attack).join(""):'<span class="arith"><b>No.</b> '+hid+(hid===1?" group stays":" groups stay")+' hidden.</span>')+'</div></div>';
+  return h+(label||"");
+}
+
+function viewSurvey(){
+  var sv=data.survey;
+  if(sv.blocked){toolbar({desc:"Survey results, checked before they are shared."});return content('<p>No survey measure is approved for the '+esc(audName(audience))+' audience, so no survey numbers are shown.</p>')}
   var rows=sv.rows,ms=[],segs=[],areas=[],periods=[];
   rows.forEach(function(r){if(ms.indexOf(r.measure)<0)ms.push(r.measure);if(segs.indexOf(r.segment)<0)segs.push(r.segment);if(areas.indexOf(r.area)<0)areas.push(r.area);if(periods.indexOf(r.period)<0)periods.push(r.period)});
   if(ms.indexOf(measure)<0)measure=ms[0];
   if(segs.indexOf(segment)<0)segment=segs[0];
+  var p=sv.proof||{},m=MEASURES[measure]||[measure,""];
+  toolbar({
+    sec:ms.map(function(k){return '<button class="tab" role="tab" aria-selected="'+(k===measure)+'" data-m="'+k+'">'+esc((MEASURES[k]||[k])[0])+'</button>'}).join(""),
+    filter:SEGS.filter(function(s){return segs.indexOf(s[0])>=0}).map(function(s){return '<button aria-pressed="'+(s[0]===segment)+'" data-s="'+s[0]+'">'+s[1]+'</button>'}).join(""),
+    desc:m[1],counter:p.rows_shown+" of "+p.rows_total+" shown"});
   var cell={};rows.forEach(function(r){if(r.measure===measure&&r.segment===segment)cell[r.period+"|"+r.area]=r});
-  var h='<div class="grid2"><div><div class="row" style="margin:12px 0"><select id="mSel" aria-label="Measure">'+ms.map(function(m){return '<option value="'+m+'"'+(m===measure?' selected':'')+'>'+esc(MEASURES[m]||m)+'</option>'}).join("")+'</select><select id="sSel" aria-label="Segment">'+segs.map(function(s){return '<option value="'+s+'"'+(s===segment?' selected':'')+'>'+esc(SEGS[s]||s)+'</option>'}).join("")+'</select></div>';
-  h+='<div class="wrap"><table><tr><th>Period</th>'+areas.map(function(a){return '<th>'+esc(a)+'</th>'}).join("")+'</tr>';
-  periods.forEach(function(p){h+='<tr><td><b>'+esc(p)+'</b></td>'+areas.map(function(a){var r=cell[p+"|"+a];
-    if(!r)return '<td></td>';
-    if(r.status==="hidden_small")return '<td class="hid" title="Hidden: fewer than '+sv.min_cell+' people answered.">hidden</td>';
-    if(r.status==="hidden_protective")return '<td class="hid prot" title="Hidden: protects a nearby small group. '+esc(r.status_reason)+'">hidden</td>';
-    if(r.n==null||r.value==null)return '<td class="hid" title="Hidden.">hidden</td>';
-    return '<td><b>'+r.value+'</b><br><span class="small">of '+r.n+' people</span></td>'}).join("")+'</tr>'});
-  h+='</table></div>';
-  h+='<p class="small">Each cell shows the value and how many people answered. FY2026 runs Dec 2025 to Nov 2026. Last source update: '+day(view.latest_source_date)+'. These are survey answers from different people each quarter. They do not show that a program caused a change.</p>';
-  h+='<p class="small"><span class="tag">hidden, striped grey</span> fewer than '+sv.min_cell+' people answered. <span class="tag" style="background:var(--lav)">hidden, striped lilac</span> protects a nearby small group. A hidden cell is never zero.</p>';
-  if(sv.excluded_measures&&sv.excluded_measures.length){h+='<p class="small">Not approved for this audience: '+sv.excluded_measures.map(function(m){return esc(MEASURES[m.metric_key]||m.metric_key)+' ('+esc(m.approval_status).replace("_"," ")+')'}).join("; ")+'.</p>'}
-  h+='</div>';
-  var p=sv.proof||{};
-  function attack(a){return '<div>'+esc(a.target.period)+', '+esc(a.target.area)+', '+esc(SEGS[a.target.segment]||a.target.segment)+'<br><span class="small">'+esc(a.method)+'</span><code class="arith">'+esc(a.arithmetic)+'</code></div>'}
-  h+='<div class="proof"><h3 style="margin-top:0">Can it be worked out?</h3>';
-  h+='<p><b>Before our check</b></p>'+((p.before||[]).length?'<p class="small">A reader could subtract the shown groups from a total and get the hidden count back:</p>'+p.before.map(attack).join(""):'<p class="small">No subtraction worked.</p>');
-  h+='<p><b>After our check</b></p>'+((p.after||[]).length?p.after.map(attack).join(""):'<p>Nothing can be worked out.</p>');
-  h+='<p><span class="badge'+(p.passes?'':' no')+'">'+(p.passes?'Safe to share':'Not safe yet')+'</span></p>';
-  h+='<p class="small">'+(audience==="leadership"?'Private view: small groups are hidden, nearby groups are not.':'Hidden for being small: '+p.cells_hidden_small+' group(s). Hidden to protect them: '+p.cells_hidden_protective+' group(s).')+' Still shown: '+p.rows_shown+' of '+p.rows_total+' numbers ('+p.pct_rows_shown+'%).</p></div></div>';
-  el.innerHTML=h;
-  $("mSel").onchange=function(){measure=this.value;renderSurvey()};
-  $("sSel").onchange=function(){segment=this.value;renderSurvey()};
+  var small=narrow();
+  function pl(x){return small?(x==="FY2026"?"FY26":x.replace("FY2026-","")):x}
+  function td(pd,a){var r=cell[pd+"|"+a];
+    if(!r)return '<td class="num"></td>';
+    if(r.status==="hidden_protective")return '<td class="num"><span class="pill dash" tabindex="0" data-tip="Hidden to protect a nearby small group from being worked out by subtraction.">hidden</span></td>';
+    if(r.status!=="shown"||r.n==null||r.value==null)return '<td class="num"><span class="pill" tabindex="0" data-tip="Hidden. Fewer than '+sv.min_cell+' people answered.">hidden</span></td>';
+    return '<td class="num"'+(small?' tabindex="0" data-tip="'+r.n+' people answered."':'')+'><b>'+r.value+'</b>'+(small?'':' <span class="faint">n '+r.n+'</span>')+'</td>'}
+  var h='<table><thead><tr>';
+  if(small){ /* narrow screens: areas as rows so nothing scrolls sideways */
+    h+='<th>Area</th>'+periods.map(function(x){return '<th class="num">'+esc(pl(x))+'</th>'}).join("")+'</tr></thead><tbody>';
+    areas.forEach(function(a){h+='<tr><td>'+esc(a)+'</td>'+periods.map(function(x){return td(x,a)}).join("")+'</tr>'});
+  }else{
+    h+='<th>Period</th>'+areas.map(function(a){return '<th class="num">'+esc(a)+'</th>'}).join("")+'</tr></thead><tbody>';
+    periods.forEach(function(x){h+='<tr><td>'+esc(x)+'</td>'+areas.map(function(a){return td(x,a)}).join("")+'</tr>'});
+  }
+  content(h+'</tbody></table>',proofHtml(p));
+}
+$("sec").onclick=function(e){
+  var m=e.target.getAttribute("data-m");if(m){measure=m;render();return}
+  var c=e.target.getAttribute("data-c");if(c)pickSource(c);
+};
+$("filter").onclick=function(e){var s=e.target.getAttribute("data-s");if(s){segment=s;render()}};
+
+function viewUpdate(){
+  toolbar({desc:"Two sentences from the numbers the "+audName(audience)+" audience sees. Approving records it and sends nothing.",counter:draft?(draft.source==="claude"?"Claude":"template"):""});
+  var h="";
+  if(!draft){h='<div class="rowx"><button class="btn" id="draftBtn">Write draft</button></div>'}
+  else{
+    h='<p class="draft">'+esc(draft.text)+'</p><div class="rowx"><span class="pill'+(draft.verified?'':' off')+'" tabindex="0" data-tip="'+(draft.verified?'Every number in the draft matches a number this audience is shown.':'A number in the draft is not in the shown data.')+'">'+(draft.verified?'checked':'failed check')+'</span><span class="sub s13">'+esc(draft.label)+'</span>';
+    if(draft.usage){h+='<span class="mono faint">'+draft.usage.input_tokens+' in, '+draft.usage.output_tokens+' out, $'+draft.usage.cost_usd+'</span>'}
+    h+='</div><div class="rowx" style="margin-top:16px">';
+    if(approved){h+='<span>'+esc(approved)+'</span>'}
+    else{h+='<button class="btn primary" id="approve"'+(draft.verified?'':' disabled')+'>Approve</button><button class="btn" id="draftBtn">Write again</button>'}
+    h+='</div>';
+  }
+  content(h);
+  if($("draftBtn"))$("draftBtn").onclick=function(){this.disabled=true;api("/api/summary?audience="+audience,"POST").then(function(d){draft=d;approved=null;render()})};
+  if($("approve"))$("approve").onclick=function(){this.disabled=true;api("/api/approve","POST",JSON.stringify({text:draft.text})).then(function(r){approved=r.ok?"Recorded in the mock outbox. Nothing was sent.":(r.message||"The mock outbox refused the message.");render()})};
 }
 
-$("drop").onclick=function(){api("/api/live-drop","POST").then(function(r){$("toast").textContent=r.message||"";draft=null;$("draftBody").innerHTML="";load()})};
-$("reset").onclick=function(){api("/api/reset","POST").then(function(r){$("toast").textContent=r.message||"";draft=null;$("draftBody").innerHTML="";load()})};
-
-$("draftBtn").onclick=function(){
-  $("draftBody").innerHTML='<p class="small">Writing...</p>';
-  api("/api/summary?audience="+audience,"POST").then(function(d){draft=d;
-    var h='<div class="draft">'+esc(d.text)+'</div><div class="row"><span class="badge'+(d.verified?'':' no')+'">'+(d.verified?'Every number checked against the shown data':'Number check failed')+'</span><span class="tag">Draft, '+esc(d.label)+'</span>';
-    if(d.usage){h+='<span class="tag">'+d.usage.input_tokens+' tokens in, '+d.usage.output_tokens+' out, about $'+d.usage.cost_usd+' ('+esc(d.usage.price_note)+')</span>'}
-    h+='</div><div class="row" style="margin-top:12px"><button class="primary" id="approve"'+(d.verified?'':' disabled')+'>Approve</button><span id="approved" class="small"></span></div>';
-    $("draftBody").innerHTML=h;
-    $("approve").onclick=function(){this.disabled=true;api("/api/approve","POST",JSON.stringify({text:draft.text})).then(function(r){
-      $("approved").textContent=(r.message||"")+(r.outbox&&r.outbox.id?" Outbox id "+r.outbox.id+", status "+String(r.outbox.status).replace(/_/g," ")+".":"")})};
-  });
-};
-
-// Sponsor card: the track's minimum demo, all in the browser. Fictional rows.
-var sRows=[["2026-12-07",12,9],["2026-12-08",8,6]];
-function renderSponsor(){
+/* Sponsor card: the track's minimum demo, all in the browser. Fictional rows. */
+function viewSponsor(){
   var rec=0,ful=0;sRows.forEach(function(r){rec+=r[1];ful+=r[2]});
   var first=day(sRows[0][0]),last=day(sRows[sRows.length-1][0]);
-  var rate=rec?Math.round(1000*ful/rec)/10+"%":"No requests";
-  var h='<div class="tiles"><div class="tile"><div class="small">Program</div><div class="big" style="font-size:20px;line-height:28px">Resource navigation</div><div class="small">Period: '+first+' to '+last+'</div></div>'+
-    '<div class="tile"><div class="small">Requests received</div><div class="big">'+rec+'</div></div>'+
-    '<div class="tile"><div class="small">Requests fulfilled</div><div class="big">'+ful+'</div></div>'+
-    '<div class="tile"><div class="small">Fulfilled, out of requests received</div><div class="big">'+rate+'</div><div class="small">'+ful+' of '+rec+'</div></div></div>';
-  h+='<div class="wrap"><table style="margin-top:12px"><tr><th>Day</th><th>Received</th><th>Fulfilled</th><th>Rate</th></tr>'+sRows.map(function(r){return '<tr><td>'+day(r[0])+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+(r[1]?Math.round(1000*r[2]/r[1])/10+"%":"No requests")+'</td></tr>'}).join("")+'</table></div>';
-  h+='<p class="small">Latest day included: '+last+'. The rate is total fulfilled divided by total received.</p>';
-  h+='<div class="draft">'+(rec?'From '+first+' to '+last+', the program you sponsor fulfilled '+ful+' of '+rec+' requests for a resource connection, which is '+rate+' of the requests received.':'No requests came in from '+first+' to '+last+'.')+'</div>';
-  h+='<p class="small">A fulfilled request is a service delivered. Fictional figures.</p>';
-  h+='<div class="row"><button class="primary" id="addDay"'+(sRows.length>2?' disabled':'')+'>Add Dec 9</button><button class="quiet" id="sReset">Start over</button></div>';
-  $("sponsor").innerHTML=h;
-  $("addDay").onclick=function(){sRows.push(["2026-12-09",5,3]);renderSponsor()};
-  $("sReset").onclick=function(){sRows=sRows.slice(0,2);renderSponsor()};
+  function rate(f,r){return r?Math.round(1000*f/r)/10+"%":"No requests"}
+  toolbar({desc:"Warm-up with typed-in fictional rows. Resource navigation, "+first+" to "+last+". Rate is total fulfilled out of total received.",counter:sRows.length+" days"});
+  var h='<div class="figs"><div class="fig"><span>Received</span><b>'+rec+'</b></div><div class="fig"><span>Fulfilled</span><b>'+ful+'</b></div><div class="fig"><span>Rate</span><b>'+rate(ful,rec)+'</b></div></div>';
+  h+='<table><thead><tr><th>Day</th><th class="num">Received</th><th class="num">Fulfilled</th><th class="num">Rate</th></tr></thead><tbody>'+sRows.map(function(r){return '<tr><td>'+day(r[0])+'</td><td class="num">'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="num">'+rate(r[2],r[1])+'</td></tr>'}).join("")+'</tbody></table>';
+  h+='<p class="note" style="color:var(--ink)">'+(rec?'From '+first+' to '+last+', the program you sponsor fulfilled '+ful+' of '+rec+' requests for a resource connection, which is '+rate(ful,rec)+' of the requests received.':'No requests came in from '+first+' to '+last+'.')+'</p>';
+  h+='<div class="rowx" style="margin-top:16px"><button class="btn" id="addDay"'+(sRows.length>2?' disabled':'')+'>Add Dec 9</button><button class="btn" id="sReset">Start over</button></div>';
+  content(h);
+  $("addDay").onclick=function(){sRows.push(["2026-12-09",5,3]);render()};
+  $("sReset").onclick=function(){sRows=sRows.slice(0,2);render()};
 }
 
-pills();renderSponsor();load();
+/* Check a table: Claude or rules propose the mapping, the person confirms, code does the hiding. */
+function parseCsv(text){
+  var rows=[],row=[],cur="",q=false,i,c;
+  for(i=0;i<text.length;i++){c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}
+    else if(c==='"')q=true;
+    else if(c===","){row.push(cur);cur=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cur);cur="";if(row.length>1||row[0]!=="")rows.push(row);row=[]}
+    else cur+=c}
+  if(cur!==""||row.length){row.push(cur);rows.push(row)}
+  return {head:rows[0]||[],rows:rows.slice(1)};
+}
+function labelsOf(col){var t=chk.table,i=t.head.indexOf(col),seen=[];if(i<0)return seen;
+  for(var r=0;r<t.rows.length&&seen.length<60;r++){var v=t.rows[r][i];if(v!==undefined&&seen.indexOf(v)<0)seen.push(v)}return seen}
+function setText(text){chk.text=text;chk.table=parseCsv(text);chk.prop=null;chk.result=null;chk.err=""}
+function propose(){
+  if(!chk.text.trim()){chk.err="Paste a table first.";return render()}
+  chk.busy="Reading the column names.";chk.err="";render();
+  fetch("/api/propose",{method:"POST",body:chk.text}).then(function(r){return r.json()}).then(function(p){
+    chk.busy="";if(p.error){chk.err=p.error}else{p.dims=p.dims||[];p.totals=p.totals||{};chk.prop=p}render()
+  }).catch(function(){chk.busy="";chk.err="The page could not reach its server.";render()});
+}
+function pickSource(c){
+  chk.src=c;chk.err="";
+  if(c==="paste"){setText("");return render()}
+  chk.busy="Loading the sample.";chk.prop=null;chk.result=null;render();
+  api("/api/sample?name="+c).then(function(r){chk.busy="";if(r.error){chk.err=r.error;return render()}setText(r.text);propose()})
+    .catch(function(){chk.busy="";chk.err="The page could not reach its server.";render()});
+}
+function readForm(){
+  var p=chk.prop;
+  p.dims=p.columns.filter(function(c){var el=document.querySelector('[data-dim="'+CSS.escape(c)+'"]');return el&&el.checked});
+  p.count=$("cCount").value;
+  p.min_cell=parseInt($("cMin").value,10)||p.min_cell;
+  var t={};p.dims.forEach(function(d){var el=document.querySelector('[data-total="'+CSS.escape(d)+'"]');if(el&&el.value!=="")t[d]=el.value;else if(!el&&p.totals[d]!=null)t[d]=p.totals[d]});
+  p.totals=t;
+}
+function viewCheck(){
+  var srcs=[["survey","Survey"],["partners","Partner reports"],["paste","Paste"]];
+  toolbar({sec:srcs.map(function(s){return '<button class="tab" role="tab" aria-selected="'+(s[0]===chk.src)+'" data-c="'+s[0]+'">'+s[1]+'</button>'}).join(""),
+    desc:"Claude reads the column names and group labels, never the counts. You confirm. Code does the hiding.",
+    counter:chk.table?chk.table.rows.length+" rows":""});
+  var h="",p=chk.prop;
+  if(chk.src==="paste"&&!p){h+='<textarea class="field" id="cText" aria-label="Table as CSV" placeholder="Paste a table as CSV, with a header row.">'+esc(chk.text)+'</textarea><div class="rowx"><button class="btn" id="cPropose">Propose</button></div>'}
+  if(chk.busy)h+='<p class="sub">'+esc(chk.busy)+'</p>';
+  if(chk.err)h+='<p>'+esc(chk.err)+'</p>';
+  if(!chk.text&&chk.src!=="paste"&&!chk.busy&&!chk.err)h+='<p class="sub">Pick a sample or paste a table.</p>';
+  if(p){
+    var opts=function(list,sel,none){return (none?'<option value="">'+none+'</option>':'')+list.map(function(c){return '<option value="'+esc(c)+'"'+(c===sel?' selected':'')+'>'+esc(c)+'</option>'}).join("")};
+    h+='<div class="form"><span>Group columns</span><div>'+p.columns.map(function(c){return '<label class="check"><input type="checkbox" data-dim="'+esc(c)+'"'+(p.dims.indexOf(c)>=0?' checked':'')+'> '+esc(c)+'</label>'}).join("")+'</div>';
+    h+='<span>Count column</span><div><select class="field" id="cCount">'+opts(p.columns,p.count)+'</select></div>';
+    p.dims.forEach(function(d){h+='<span>Total row in '+esc(d)+'</span><div class="rowx"><select class="field" data-total="'+esc(d)+'">'+opts(labelsOf(d),p.totals[d],"No total row")+'</select><span class="sub">'+esc((p.totals_checked||{})[d]||"")+'</span></div>'});
+    h+='<span>Smallest group shown</span><div><input class="field" id="cMin" type="number" min="1" style="width:80px" value="'+esc(p.min_cell)+'"></div>';
+    h+='<span>Sensitive</span><div>'+((p.sensitive||[]).length?p.sensitive.map(function(s){return '<div><b>'+esc(s.column)+(s.label?": "+esc(s.label):"")+'</b> <span class="sub">'+esc(s.why)+'</span></div>'}).join(""):'<span class="sub">Nothing flagged.</span>')+'</div></div>';
+    h+='<div class="rowx"><button class="btn primary" id="cRun">Confirm and run</button><span class="pill" tabindex="0" data-tip="'+esc(p.sent_to_claude?"Sent to Claude: "+String(p.sent_to_claude).slice(0,400):"Nothing was sent to Claude.")+'">'+(p.source==="claude"?"Claude":"rules, no AI key")+'</span>'+(chk.src==="paste"?'<button class="btn" id="cEdit">Edit table</button>':'')+'</div>';
+    if((p.notes||[]).length)h+='<p class="note s13">'+p.notes.map(esc).join(" ")+'</p>';
+  }
+  var h2="",r=chk.result;
+  if(r){
+    var dims=r.dims||p.dims,pr=r.proof||{},changed=r.rows.filter(function(x){return x.status&&x.status!=="shown"});
+    h2='<h2>'+changed.length+' of '+r.rows.length+' rows hidden. '+(pr.pct_rows_shown!=null?pr.pct_rows_shown+'% still shown.':'')+'</h2>';
+    if(changed.length){
+      h2+='<table style="margin-bottom:16px"><thead><tr>'+dims.map(function(d){return '<th>'+esc(d)+'</th>'}).join("")+(r.measure?'<th class="hide-s">'+esc(r.measure)+'</th>':'')+'<th>Result</th></tr></thead><tbody>';
+      changed.slice(0,200).forEach(function(x){h2+='<tr>'+dims.map(function(d){return '<td>'+esc(x[d])+'</td>'}).join("")+(r.measure?'<td class="hide-s">'+esc(x[r.measure])+'</td>':'')+'<td><span class="pill'+(x.status==="hidden_protective"?' dash':'')+'" tabindex="0" data-tip="'+esc(x.status_reason||"")+'">'+(x.status==="hidden_protective"?"hidden, protects":"hidden, small")+'</span></td></tr>'});
+      h2+='</tbody></table>';
+      if(changed.length>200)h2+='<p class="note s13">First 200 hidden rows listed. The download has them all.</p>';
+    }
+    h2+=proofHtml(pr,'<div class="rowx" style="margin-top:16px"><a class="btn" id="cDown" download="safe-table.csv" href="#">Download safe CSV</a></div>');
+  }
+  content(h||'<p class="sub">Pick a sample or paste a table.</p>',h2);
+  if($("cPropose"))$("cPropose").onclick=function(){setText($("cText").value);propose()};
+  if($("cEdit"))$("cEdit").onclick=function(){chk.prop=null;chk.result=null;render()};
+  if(p){
+    [].forEach.call(document.querySelectorAll("[data-dim]"),function(el){el.onchange=function(){readForm();chk.result=null;render()}});
+    $("cRun").onclick=function(){readForm();this.disabled=true;
+      fetch("/api/run-table",{method:"POST",body:JSON.stringify({text:chk.text,mapping:{dims:p.dims,count:p.count,value:p.value,measure:p.measure,totals:p.totals,min_cell:p.min_cell}})})
+        .then(function(x){return x.json()}).then(function(x){if(x.error){chk.err=x.error;chk.result=null}else{chk.err="";chk.result=x}render()})
+        .catch(function(){chk.err="The page could not reach its server.";render()})};
+  }
+  if($("cDown")){
+    var cols=chk.table.head.filter(function(c){return r.rows.length&&c in r.rows[0]});
+    if(!cols.length&&r.rows.length)cols=Object.keys(r.rows[0]).filter(function(k){return k!=="status"&&k!=="status_reason"});
+    var q=function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    var csv=cols.map(q).join(",")+"\n"+r.rows.map(function(x){return cols.map(function(c){return q(x[c])}).join(",")}).join("\n")+"\n";
+    if(r.safe_csv)csv=r.safe_csv;
+    $("cDown").href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  }
+}
+
+/* Tooltips: one fixed element, shown on hover and on keyboard focus, kept inside the window. */
+(function(){
+  var tip=$("tip");
+  function show(el){var t=el.getAttribute("data-tip");if(!t)return hide();
+    if(el.id==="desc"&&el.scrollWidth<=el.clientWidth)return hide();
+    tip.textContent=t;tip.style.display="block";
+    var r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+    var x=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2));
+    var y=r.bottom+6;if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-6);
+    tip.style.left=x+"px";tip.style.top=y+"px"}
+  function hide(){tip.style.display="none"}
+  function find(e){return e.target.closest?e.target.closest("[data-tip]"):null}
+  document.addEventListener("mouseover",function(e){var el=find(e);if(el)show(el);else hide()});
+  document.addEventListener("focusin",function(e){var el=find(e);if(el)show(el);else hide()});
+  document.addEventListener("focusout",hide);
+  window.addEventListener("scroll",hide,true);
+})();
+
+/* Table headers stick right under the top bar, whatever its height. */
+function barH(){document.documentElement.style.setProperty("--bar-h",$("bar").offsetHeight+"px")}
+var wasNarrow=narrow();
+window.addEventListener("resize",function(){barH();if(narrow()!==wasNarrow){wasNarrow=narrow();render()}});
+if(window.ResizeObserver)new ResizeObserver(barH).observe($("bar"));
+
+render();barH();load();
 </script>
 </body>
 </html>

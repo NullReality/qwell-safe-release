@@ -23,8 +23,8 @@ MOCK_API = os.environ.get("MOCK_API", "http://127.0.0.1:8787")
 PORT = int(os.environ.get("PORT", "8000"))
 AUDIENCES = ("leadership", "civic_partner", "business_partner", "donor", "public")
 MODEL = "claude-haiku-5-5"
-# USD per million tokens. An assumption for the cost estimate; check the current price list.
-PRICE_PER_MILLION = {"input": 1.00, "output": 5.00}
+# USD per million tokens for claude-haiku-5-5, from starter/README.md.
+PRICE_PER_MILLION = {"input": 0.10, "output": 0.50}
 SIMULATED_AFTER = "2026-11-30"
 
 SYSTEM = (
@@ -74,7 +74,7 @@ def service_view(audience):
     received = sum(r.get("requests_received") or 0 for r in rows)
     fulfilled = sum(r.get("requests_fulfilled") or 0 for r in rows)
     weeks = []
-    for r in rows[-6:]:
+    for r in rows:
         rec, ful = r.get("requests_received"), r.get("requests_fulfilled")
         weeks.append({
             "week_start": r.get("week_start"), "week_end": r.get("week_end"),
@@ -93,7 +93,8 @@ def service_view(audience):
         # Total fulfilled divided by total received. Never an average of weekly rates.
         "rate": round(100.0 * fulfilled / received, 1) if received else None,
         "rate_display": ("%.1f%%" % (100.0 * fulfilled / received)) if received else "No requests",
-        "recent_weeks": weeks,
+        "weeks": weeks,
+        "recent_weeks": weeks[-6:],
         "last_source_update": d.get("latest_source_date"),
         "columns_not_approved": d.get("columns_not_approved_for_audience", []),
     }
@@ -216,7 +217,7 @@ def summary(audience):
             cost = (u.input_tokens * PRICE_PER_MILLION["input"]
                     + u.output_tokens * PRICE_PER_MILLION["output"]) / 1_000_000
             usage = {"model": MODEL, "input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
-                     "cost_usd": round(cost, 5), "price_note": "estimate at assumed list price"}
+                     "cost_usd": round(cost, 5), "price_note": "at list price"}
             c = check(text)
             if text and c.get("ok") and chr(0x2014) not in text:
                 out = {"text": text, "source": "claude", "label": "written by Claude, numbers checked",
@@ -231,6 +232,31 @@ def summary(audience):
     out["verified"] = bool(c.get("ok"))
     out["unknown"] = c.get("unknown", [])
     return out
+
+
+def claude_ask(system, user):
+    """One plain Claude call. Returns the reply text."""
+    import anthropic
+    resp = anthropic.Anthropic().messages.create(
+        model=MODEL, max_tokens=1500, system=system, messages=[{"role": "user", "content": user}])
+    return "".join(b.text for b in resp.content if b.type == "text").strip()
+
+
+def ask_or_none():
+    """The Claude helper when a key and the SDK are both present, otherwise None."""
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        return None
+    try:
+        import anthropic  # noqa: F401
+    except ImportError:
+        return None
+    return claude_ask
+
+
+SAMPLES = {
+    "survey": os.path.join(HERE, "..", "data", "impact", "dashboard", "survey_aggregates.csv"),
+    "partners": os.path.join(HERE, "..", "data", "impact", "partner_monthly.csv"),
+}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -311,6 +337,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"ok": status < 400, "outbox_status": status, "outbox": d,
                                        "message": "Recorded in the mock outbox. Nothing was sent to a real person."
                                        if status < 400 else "The mock outbox refused the message."})
+            if method == "GET" and p == "/api/sample":
+                name = (q.get("name") or [""])[0]
+                if name not in SAMPLES:
+                    return self.send_json({"error": "Unknown sample."}, 400)
+                with open(SAMPLES[name], encoding="utf-8") as f:
+                    return self.send_json({"name": name, "text": f.read()})
+            if method == "POST" and p == "/api/propose":
+                import mapping
+                return self.send_json(mapping.propose(self.body(), ask=ask_or_none()))
+            if method == "POST" and p == "/api/run-table":
+                import mapping
+                req = json.loads(self.body() or "{}")
+                return self.send_json(mapping.run(req.get("text") or "", req.get("mapping") or {}))
             if method == "POST" and p == "/api/check-table":
                 e = engine()
                 return self.send_json(e.protect(e.parse_csv(self.body())))
