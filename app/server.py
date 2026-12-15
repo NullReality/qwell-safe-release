@@ -207,12 +207,13 @@ def summary(audience):
             import anthropic
             client = anthropic.Anthropic()
             resp = client.messages.create(
-                model=MODEL, max_tokens=400, system=SYSTEM,
+                model=MODEL, max_tokens=2000, system=SYSTEM,
                 messages=[{"role": "user", "content":
                            "Write a two-sentence update for this audience (%s) from these fictional totals. "
                            "Keep the period and say the percent is out of requests received.\n\n%s"
                            % (audience.replace("_", " "), json.dumps(facts))}])
             text = "".join(b.text for b in resp.content if b.type == "text").strip()
+            text = text.replace(" " + chr(0x2014) + " ", ", ").replace(chr(0x2014), ", ")
             u = resp.usage
             cost = (u.input_tokens * PRICE_PER_MILLION["input"]
                     + u.output_tokens * PRICE_PER_MILLION["output"]) / 1_000_000
@@ -223,7 +224,8 @@ def summary(audience):
                 out = {"text": text, "source": "claude", "label": "written by Claude, numbers checked",
                        "facts": facts, "usage": usage}
             else:
-                out["label"] = "template, Claude's draft failed the number check and was discarded"
+                out["label"] = ("template, Claude returned no text" if not text else
+                                "template, Claude's draft failed the number check and was discarded")
                 out["usage"] = usage
                 out["discarded_unknown"] = c.get("unknown", [])
         except Exception as e:

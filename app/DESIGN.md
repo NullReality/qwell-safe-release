@@ -5,7 +5,7 @@ The page follows the owner's design guide: a sticky top bar, then a toolbar card
 ## Shell
 
 - Top bar, one row of 40px controls: the title, the view tabs, the source date ("Fictional data to Nov 29, 2026", shown once), the audience control, the theme button, the Reset button and the one primary button, "New week". After the live drop the button reads "Week loaded" and stays disabled.
-- "Sponsor" is the label for the `business_partner` audience everywhere.
+- The audience control has two options: Clayton (the private view) and Public (the outside view). The brief asks for one of each. The engine and the server still honour all five release labels (leadership, civic_partner, business_partner, donor, public).
 - Each view is a toolbar card over one or two content cards, 12px apart, 1240px wide at most, 16px gutters.
 - The toolbar card has 8px padding and up to two 40px rows. Row one holds secondary tabs and a filter. Row two holds a one-line description and a counter. A view with no secondary tabs has row two only.
 - The view, the audience and the theme are remembered in localStorage. The theme follows the device until the toggle is used.
@@ -43,4 +43,4 @@ The page follows the owner's design guide: a sticky top bar, then a toolbar card
 | "Confirm and run" is a filled button, inside Check a table | One primary action | Confirming the mapping is that view's only job. | Dec 14, 2026 |
 | The survey counter repeats what the proof card implies | Say each thing once | The counter is the share still shown; the proof card is the count hidden. Both are read at a glance. | Dec 14, 2026 |
 | Light theme faint text is ink at 66%, not 58% | Token table | At 58% the faint text measured 4.2 to 4.4 to 1 on the light surfaces, under AA. | Dec 14, 2026 |
-| The top bar's date is two short lines at desktop width | One line of quiet text | Six view tabs and five audiences leave no room for it on one line at 1240px. | Dec 14, 2026 |
+| The top bar's date is two short lines at desktop width | One line of quiet text | Six view tabs and the global controls leave no room for it on one line at 1240px. | Dec 14, 2026 |
