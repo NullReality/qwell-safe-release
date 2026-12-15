@@ -391,10 +391,11 @@ function viewCheck(){
     var dims=r.dims||p.dims,pr=r.proof||{},changed=r.rows.filter(function(x){return x.status&&x.status!=="shown"});
     h2='<h2>'+changed.length+' of '+r.rows.length+' rows hidden. '+(pr.pct_rows_shown!=null?pr.pct_rows_shown+'% still shown.':'')+'</h2>';
     if(changed.length){
-      h2+='<table style="margin-bottom:16px"><thead><tr>'+dims.map(function(d){return '<th>'+esc(d)+'</th>'}).join("")+(r.measure?'<th class="hide-s">'+esc(r.measure)+'</th>':'')+'<th>Result</th></tr></thead><tbody>';
-      changed.slice(0,200).forEach(function(x){h2+='<tr>'+dims.map(function(d){return '<td>'+esc(x[d])+'</td>'}).join("")+(r.measure?'<td class="hide-s">'+esc(x[r.measure])+'</td>':'')+'<td><span class="pill'+(x.status==="hidden_protective"?' dash':'')+'" tabindex="0" data-tip="'+esc(x.status_reason||"")+'">'+(x.status==="hidden_protective"?"hidden, protects":"hidden, small")+'</span></td></tr>'});
+      var seen={},groups=[];changed.forEach(function(x){var k=dims.map(function(d){return x[d]}).join("\u0001");if(!seen[k]){seen[k]={row:x,n:0};groups.push(seen[k])}seen[k].n++});
+      h2+='<table style="margin-bottom:16px"><thead><tr>'+dims.map(function(d){return '<th>'+esc(d)+'</th>'}).join("")+'<th class="num hide-s">Rows</th><th>Result</th></tr></thead><tbody>';
+      groups.slice(0,200).forEach(function(g){var x=g.row;h2+='<tr>'+dims.map(function(d){return '<td>'+esc(x[d])+'</td>'}).join("")+'<td class="num hide-s">'+g.n+'</td><td><span class="pill'+(x.status==="hidden_protective"?' dash':'')+'" tabindex="0" data-tip="'+esc(x.status_reason||"")+'">'+(x.status==="hidden_protective"?"hidden, protects":"hidden, small")+'</span></td></tr>'});
       h2+='</tbody></table>';
-      if(changed.length>200)h2+='<p class="note s13">First 200 hidden rows listed. The download has them all.</p>';
+      if(groups.length>200)h2+='<p class="note s13">First 200 hidden groups listed. The download has them all.</p>';
     }
     h2+=proofHtml(pr,'<div class="rowx" style="margin-top:16px"><a class="btn" id="cDown" download="safe-table.csv" href="#">Download safe CSV</a></div>');
   }
