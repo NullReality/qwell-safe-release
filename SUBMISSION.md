@@ -65,7 +65,7 @@
 
 - Proposed owner at QWELL: App Partnerships Lead.
 - Backup: General Operations Lead.
-- Who can answer questions in January: TEAM_CONTACT
+- Who can answer questions in January: @NullReality on GitHub
 - What the owner does each week: load the new week, read the leadership view, and approve or edit the drafts.
 
 ## 7. Portable export
@@ -94,7 +94,7 @@
 
 ## 10. Repo
 
-- Repo URL: REPO_URL
+- Repo URL: https://github.com/NullReality/qwell-safe-release
 - MIT License in the repo's root: yes
 - Commit or tag to judge: the latest commit on `main`
 - Screenshots or a short video: none yet
