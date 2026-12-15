@@ -47,8 +47,8 @@
 
 - Example monthly volume: 4 weekly refreshes and 20 partner or sponsor updates.
 - Model: Claude Haiku 5.5. The task is two sentences from a short list of numbers, and code checks the result.
-- Tokens per run: about 600 input and 120 output (estimate; the app prints the measured count when a key is set).
-- AI cost per month: under $0.01 at 20 runs (estimate).
+- Tokens per run, measured in our demo: 265 input and 355 output for one draft update (the output count includes Claude's thinking). Reading the columns of a pasted table is a call of similar size.
+- AI cost per month: about $0.004 at 20 runs ($0.0002 per run at list price).
 - Hosting and software per month: $0. It runs on a laptop with the Python standard library.
 - Volunteer minutes per month: about 2 minutes per update to read and approve, so about 40 minutes for 20 updates, against the planning estimate of 30 to 45 minutes each by hand.
 - What still works if the AI budget is zero: everything except the wording. The hiding, the proof, both views and a template update all run without AI.

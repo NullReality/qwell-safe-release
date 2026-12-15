@@ -232,7 +232,7 @@ function viewGoals(){
   g.forEach(function(r){
     var s=STATUS[r.status]||[r.status,""],pct=r.unit==="percent";
     var tip=r.status_rule+" Period: "+r.period+". As of "+day(r.as_of)+".";
-    h+='<tr><td><span class="faint mono">'+esc(r.goal_id)+'</span> '+esc(r.objective);
+    h+='<tr><td>'+esc(r.objective);
     if(lead&&r.goal_id==="G07"&&r.status==="at_risk"){h+='<div class="decision">Decision for the '+esc(r.owner_role)+' this week: add navigator hours or pause new intake.</div>'}
     h+='</td><td><span class="pill '+s[1]+'" tabindex="0" data-tip="'+esc(tip)+'">'+s[0]+'</span></td>';
     h+='<td class="num"><b>'+num(r.current)+(pct?"%":"")+'</b></td><td class="num hide-s">'+num(r.target)+(pct?"%":"")+'</td><td class="hide-s">'+esc(r.owner_role)+'</td></tr>';
